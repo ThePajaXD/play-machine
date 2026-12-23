@@ -1,5 +1,6 @@
-// PS Machine Launcher UI — lightweight Big Picture presentation with minimal
-// DOM/GPU overhead and anti-panic guard hook ("Forzar arranque").
+// PS Machine Launcher UI — Minimalist console boot screen (centered logo +
+// progress slider, matching Plymouth & Steam startup animation). Diagnostics
+// and anti-panic guard stay hidden unless a warning/error occurs.
 (function () {
   'use strict';
   var output = document.getElementById('console');
@@ -32,12 +33,17 @@
     svg.appendChild(shape);
   });
   brandBar.appendChild(svg);
+  el('div', 'brandTitle', brandBar, 'PS Machine');
 
-  var brandText = el('div', null, brandBar);
-  el('div', 'brandTitle', brandText, 'PS Machine');
-  el('div', 'brandSub', brandText, 'PS5 Linux Boot · PMCH00001 (:18183)');
+  var progress = el('div', 'progressContainer', loader);
+  progress.setAttribute('role', 'progressbar');
+  progress.setAttribute('aria-valuemin', '0');
+  progress.setAttribute('aria-valuemax', '100');
+  var track = el('div', 'progressTrack', progress);
+  var bar = el('div', 'progressBar', track);
+  var label = el('div', 'progressLabel', progress);
 
-  // Anti-kernel-panic warning banner + manual override button
+  // Anti-kernel-panic warning banner + manual override button (hidden on clean boot)
   var guardPanel = el('section', 'guardPanel', loader);
   el('div', 'guardTitle', guardPanel, 'Entorno ya activo — arranque pausado');
   var guardText = el('div', 'guardText', guardPanel,
@@ -48,28 +54,17 @@
   var forceHint = el('span', 'forceBootHint', guardActions,
     'Envía ps5-linux-loader.elf directo a 127.0.0.1:9021 (solo si no cargaste kstuff).');
 
-  var progress = el('div', 'progressContainer', loader);
-  progress.setAttribute('role', 'progressbar');
-  progress.setAttribute('aria-valuemin', '0');
-  progress.setAttribute('aria-valuemax', '100');
-  var track = el('div', 'progressTrack', progress);
-  var bar = el('div', 'progressBar', track);
-  var label = el('div', 'progressLabel', progress);
-
   var wrapper = el('div', 'logWrapper', loader);
   wrapper.appendChild(output);
-
-  var config = window.PMCH_PAGE || {};
-  var footer = el('footer', 'footer', document.body);
-  el('div', 'buildInfo', footer, 'PS Machine' +
-    (config.version ? ' v' + config.version : '') +
-    (config.buildTime ? ' · ' + config.buildTime : ''));
-  el('div', 'sourceInfo', footer,
-    'Créditos: Edigax/PS5-LiteJB · itsPLK · ufm42 · ps5-linux · ps5-payload-dev');
 
   var percent = 0;
   var finished = false;
   var sent = false;
+
+  function revealIssue(showLog) {
+    if (loader.className.indexOf('has-issue') < 0) loader.className += ' has-issue';
+    if (showLog && loader.className.indexOf('show-log') < 0) loader.className += ' show-log';
+  }
 
   function update(next, message, state) {
     percent = Math.max(percent, next);
@@ -78,8 +73,10 @@
     progress.setAttribute('aria-valuenow', String(percent));
     progress.setAttribute('aria-valuetext', message);
     progress.setAttribute('data-state', state || 'running');
+    if (state === 'error') revealIssue(true);
+    else if (state === 'warn') revealIssue(false);
   }
-  update(5, 'Iniciando PS Machine…');
+  update(8, 'Iniciando PS Machine…');
 
   // Bridge invoked by payloads/autoloader.js when :9021 or uid==0 is detected
   window.PSMachineGuard = {
@@ -113,7 +110,7 @@
     if (summary) {
       finished = true;
       if (Number(summary[1]) !== 0) update(percent, 'Error en arranque. Revisa el log.', 'error');
-      else update(100, sent ? 'ps5-linux-loader enviado — arrancando Linux…' : 'Finalizado.', 'done');
+      else update(100, sent ? 'Iniciando Linux…' : 'Finalizado.', 'done');
       return;
     }
     if (/queue stopped:/.test(text)) {
@@ -136,17 +133,17 @@
     if (finished) return;
     if (/Autoload: sent \d+ bytes/.test(text)) {
       sent = true;
-      update(98, 'Loader enviado — transfiriendo a Linux…');
+      update(100, 'Iniciando Linux…');
     } else if (/Staging and sending|Autoload: staging/i.test(text)) {
-      update(92, 'Preparando ps5-linux-loader.elf…');
+      update(92, 'Preparando Linux…');
     } else if (/completed|Created bin thread|we are root/i.test(text)) {
-      update(85, 'Entorno listo, conectando con :9021…');
+      update(82, 'Conectando con :9021…');
     } else if (/Achieved|PASS/i.test(text)) {
-      update(65, 'Inicializando entorno del sistema…');
+      update(62, 'Inicializando entorno…');
     } else if (/userland ready|Achieved ROP/i.test(text)) {
-      update(30, 'Motor WebKit listo…');
+      update(34, 'Motor WebKit listo…');
     } else if (/Starting Wobkot/i.test(text)) {
-      update(12, 'Iniciando motor WebKit…');
+      update(16, 'Iniciando…');
     }
   }
 
