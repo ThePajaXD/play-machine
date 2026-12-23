@@ -2,7 +2,7 @@
 
 All notable changes to **Play Machine** are documented here. The project remains in **Beta** until `v1.0.0` stable.
 
-## `Unreleased (v0.4.1 Beta)` — 2026-12-23
+## `v0.4.1 (Beta)` — 2026-12-23
 ### Added
 - **Boot Splash & Steam Startup Screen (`linux-kit/modules/04-gaming.sh --boot-splash`):** validated on real PS5 (`kernel 2.37s`, `11.39s` total, `0` failed units):
   - Plymouth `play-machine` theme with all required `two-step` PNG assets (avoiding silent `bgrt` fallback), supersampled `520×340` logo+wordmark (`linux-kit/tools/gen-plymouth-watermark.py`), and `UseFirmwareBackground=false`.
