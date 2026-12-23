@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Play Machine — Module 05: Safe PS5 Kernel Manager (GitHub release + SHA-256 + rollback)
+# PS Machine — Module 05: Safe PS5 Kernel Manager (GitHub release + SHA-256 + rollback)
 # Fallback for repo.etawen.dev HTTP 525 outages. Uses ps5-linux/ps5-linux-patches releases.
 
 set -euo pipefail

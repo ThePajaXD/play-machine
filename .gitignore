@@ -16,11 +16,11 @@ webkit-installer/build/
 webkit-installer/frontend/dist/
 webkit-installer/include/file_registry.h
 webkit-installer/include/file_registry.c
-webkit-installer/include/playmachine_version.h
+webkit-installer/include/psmachine_version.h
 webkit-installer/assets/param.json
 webkit-installer/assets/icon.ico
 webkit-installer/frontend/installer/logo.svg
-webkit-installer/play-machine-webkit-host*.py
+webkit-installer/ps-machine-webkit-host*.py
 webkit-installer/SHA256SUMS.txt
 *.bak
 *.log

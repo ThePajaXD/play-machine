@@ -1,10 +1,10 @@
-# Play Machine — Guía paso a paso (ES)
+# PS Machine — Guía paso a paso (ES)
 
 Probado en **PS5 FW `13.60`** con **CachyOS / SteamOS PS5** (`kernel-7.3.3-770c0a6`).
 
 ## 1. Launcher web (`web-launcher/`)
 
-Play Machine aporta su propia interfaz oscura minimalista (`index.html`, `style.css`, `app.js`) sin subir exploits ni binarios de terceros.
+PS Machine aporta su propia interfaz oscura minimalista (`index.html`, `style.css`, `app.js`) sin subir exploits ni binarios de terceros.
 
 ```bash
 # Previsualizar qué se va a clonar
@@ -17,7 +17,7 @@ Play Machine aporta su propia interfaz oscura minimalista (`index.html`, `style.
 Para conectar tu build local al botón **Iniciar Linux**, crea `web-launcher/upstream/adapter.js` exponiendo:
 
 ```js
-window.PlayMachineAdapter = {
+window.PSMachineAdapter = {
   async boot({ onProgress }) {
     onProgress("Ejecutando loader upstream...", 85);
     // invoca aquí tu entrypoint local upstream

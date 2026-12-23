@@ -1,10 +1,10 @@
-# Play Machine — PS5 Payload ELF Makefile (MIT)
+# PS Machine — PS5 Payload ELF Makefile (MIT)
 # Uses ps5-payload-dev/sdk's toolchain/prospero.mk wrapper (prospero-clang).
 
 PS5_PAYLOAD_SDK ?= /opt/ps5-payload-sdk
 BUILD           := build
 STAGE           := $(BUILD)/PPSA99100
-TARGET          := $(BUILD)/play-machine.elf
+TARGET          := $(BUILD)/ps-machine.elf
 CFLAGS          ?= -Wall -Wextra -O2
 
 .PHONY: all stage ftp-bundle clean

@@ -1,14 +1,14 @@
 #!/usr/bin/env bash
-# Play Machine — Shared helpers for linux-kit modules (MIT)
+# PS Machine — Shared helpers for linux-kit modules (MIT)
 
 set -euo pipefail
 
 PM_DRY_RUN="${PM_DRY_RUN:-0}"
-PM_BACKUP_ROOT="${PM_BACKUP_ROOT:-/var/lib/play-machine/backups}"
+PM_BACKUP_ROOT="${PM_BACKUP_ROOT:-/var/lib/ps-machine/backups}"
 PM_RUN_ID="${PM_RUN_ID:-$(date -u +%Y%m%d-%H%M%S)}"
 PM_BACKUP_DIR="${PM_BACKUP_ROOT}/${PM_RUN_ID}"
 
-pm_log()  { printf '[play-machine] %s\n' "$*"; }
+pm_log()  { printf '[ps-machine] %s\n' "$*"; }
 pm_ok()   { printf '[ok] %s\n' "$*"; }
 pm_warn() { printf '[warn] %s\n' "$*" >&2; }
 pm_err()  { printf '[err] %s\n' "$*" >&2; }

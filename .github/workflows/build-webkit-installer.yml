@@ -1,4 +1,4 @@
-name: Build Play Machine WebKit Installer (PMCH00001)
+name: Build PS Machine WebKit Installer (PMCH00001)
 
 on:
   workflow_dispatch:
@@ -68,32 +68,32 @@ jobs:
         run: |
           bash webkit-installer/build/upstream/ps5-webkit-remote-loader/build_deps.sh
 
-      - name: Build PlayMachine_WebKit ELF, PC Host, and run tests
+      - name: Build PSMachine_WebKit ELF, PC Host, and run tests
         run: |
           set -euo pipefail
           cd webkit-installer
           FULL="$(python3 tools/gen_version.py --print)"
           export BUILD_VERSION="$FULL"
           make clean all
-          cp installer.elf "PlayMachine_WebKit_v${FULL}.elf"
-          make host HOST_PAYLOAD="PlayMachine_WebKit_v${FULL}.elf"
-          cp play-machine-webkit-host.py "play-machine-webkit-host_v${FULL}.py"
-          python3 tools/verify_ps5_elf.py "PlayMachine_WebKit_v${FULL}.elf"
+          cp installer.elf "PSMachine_WebKit_v${FULL}.elf"
+          make host HOST_PAYLOAD="PSMachine_WebKit_v${FULL}.elf"
+          cp ps-machine-webkit-host.py "ps-machine-webkit-host_v${FULL}.py"
+          python3 tools/verify_ps5_elf.py "PSMachine_WebKit_v${FULL}.elf"
           make test
           sha256sum \
-            "PlayMachine_WebKit_v${FULL}.elf" \
-            "play-machine-webkit-host_v${FULL}.py" \
+            "PSMachine_WebKit_v${FULL}.elf" \
+            "ps-machine-webkit-host_v${FULL}.py" \
             "build/deps/ps5-linux-loader.elf" > SHA256SUMS.txt
           cat SHA256SUMS.txt
 
-      - name: Upload Play Machine WebKit artifacts
+      - name: Upload PS Machine WebKit artifacts
         uses: actions/upload-artifact@v4
         with:
-          name: play-machine-webkit-pmch00001
+          name: ps-machine-webkit-pmch00001
           if-no-files-found: error
           path: |
-            webkit-installer/PlayMachine_WebKit_v*.elf
-            webkit-installer/play-machine-webkit-host_v*.py
+            webkit-installer/PSMachine_WebKit_v*.elf
+            webkit-installer/ps-machine-webkit-host_v*.py
             webkit-installer/build/deps/ps5-linux-loader.elf
             webkit-installer/SHA256SUMS.txt
           retention-days: 30

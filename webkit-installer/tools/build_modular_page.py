@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Stage modular Play Machine WebKit app directory for offline AppCache or PC host."""
+"""Stage modular PS Machine WebKit app directory for offline AppCache or PC host."""
 
 import argparse
 import os
@@ -37,7 +37,7 @@ def copy_file_tree(root, dst, relatives):
 
 
 def main():
-    parser = argparse.ArgumentParser(description="Build modular Play Machine WebKit directory")
+    parser = argparse.ArgumentParser(description="Build modular PS Machine WebKit directory")
     parser.add_argument("--output-dir", required=True)
     parser.add_argument("--loader-dir", required=True)
     parser.add_argument("--title", default=None)
@@ -133,7 +133,7 @@ def main():
     with open(os.path.join(output_dir, "index.html"), "w", encoding="utf-8") as f:
         f.write(html)
 
-    print(f"Staged Play Machine WebKit bundle into {output_dir}")
+    print(f"Staged PS Machine WebKit bundle into {output_dir}")
     print(f"  entry:       index.html ({len(html)} bytes)")
     print(f"  elfldr:      shared/{args.elfldr_name}")
     print(f"  target ELF:  {args.payload_name}")

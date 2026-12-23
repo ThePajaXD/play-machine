@@ -5,13 +5,13 @@
     "localizedParameters": {
         "defaultLanguage": "en-US",
         "en-US": {
-            "titleName": "Play Machine"
+            "titleName": "PS Machine"
         },
         "es-419": {
-            "titleName": "Play Machine"
+            "titleName": "PS Machine"
         },
         "es-ES": {
-            "titleName": "Play Machine"
+            "titleName": "PS Machine"
         }
     }
 }

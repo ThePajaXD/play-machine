@@ -1,11 +1,16 @@
-# Changelog — Play Machine (Beta)
+# Changelog — PS Machine (Beta)
 
-All notable changes to **Play Machine** are documented here. The project remains in **Beta** until `v1.0.0` stable.
+All notable changes to **PS Machine** are documented here. The project remains in **Beta** until `v1.0.0` stable.
+
+## `v0.5.0 (Beta)` — 2026-12-23
+### Changed
+- **Project rebrand → `PS Machine` (`ThePajaXD/ps-machine`):** renamed repository, documentation, `linux-kit/` paths, splash/startup generators (`P S   M A C H I N E`), and WebKit installer (`v1.1.0`: `PSMachine_WebKit_v1.1.0.elf`, `ps-machine-webkit-host_v1.1.0.py`, `titleName: "PS Machine"`).
+- **Preserved PS5 isolation:** kept Title ID `PMCH00001` and local port `:18183` unchanged for zero collision with `WKAL00001` (`:18181`) or `/data/ps5_autoloader/autoload.txt`.
 
 ## `v0.4.1 (Beta)` — 2026-12-23
 ### Added
 - **Boot Splash & Steam Startup Screen (`linux-kit/modules/04-gaming.sh --boot-splash`):** validated on real PS5 (`kernel 2.37s`, `11.39s` total, `0` failed units):
-  - Plymouth `play-machine` theme with all required `two-step` PNG assets (avoiding silent `bgrt` fallback), supersampled `520×340` logo+wordmark (`linux-kit/tools/gen-plymouth-watermark.py`), and `UseFirmwareBackground=false`.
+  - Plymouth `ps-machine` theme with all required `two-step` PNG assets (avoiding silent `bgrt` fallback), supersampled `520×340` logo+wordmark (`linux-kit/tools/gen-plymouth-watermark.py`), and `UseFirmwareBackground=false`.
   - Silent `tty1` (`~/.hushlogin`, `--noissue`, `After=dp-link-lock.service`), `plymouth quit --retain-splash` handoff to Gamescope, and silent `cmdline.txt` (`plymouth.ignore-serial-consoles`, no `console=tty0`).
   - Native 60 FPS `1080p` VP9+Opus Steam startup movie generator (`linux-kit/tools/gen-startup-movie.py`) creating `deck_startup.webm` + `steam_os_startup.webm` symlink (`sessionPlayed=true`).
 - **Seamless Gaming Mode ↔ Desktop Steam sync (`04-gaming.sh --steamos-ui`):** adds user `~/.local/share/applications/steam.desktop` `-steamos3` override (avoids Steam re-updating on mode switch) and MIT `steamos-update` / `jupiter-biosupdate` stubs (`exit 7`) silencing Gaming Mode update errors on rolling-release CachyOS.
@@ -37,4 +42,4 @@ All notable changes to **Play Machine** are documented here. The project remains
 - **Avoid duplicate `mkinitcpio` (`05-kernel-manager.sh`):** skips redundant initrd rebuild when the `linux-ps5` package `post_install` already deployed matching `/boot/efi/bzImage` and `/boot/efi/initrd.img`.
 
 ## `v0.3.0 (Beta)` — 2026-12-23
-- Initial public **Beta** release with standalone offline WebKit app (`PMCH00001`, `:18183`, `ps5-linux-loader@14276a7`), modular `linux-kit/` (`01-network` .. `05-kernel-manager`), `tools/fast-transfer/`, `ps5-app/` scaffold, and CI workflows (`Validate Play Machine`, `Build Play Machine WebKit Installer`).
+- Initial public **Beta** release with standalone offline WebKit app (`PMCH00001`, `:18183`, `ps5-linux-loader@14276a7`), modular `linux-kit/` (`01-network` .. `05-kernel-manager`), `tools/fast-transfer/`, `ps5-app/` scaffold, and CI workflows (`Validate PS Machine`, `Build PS Machine WebKit Installer`).

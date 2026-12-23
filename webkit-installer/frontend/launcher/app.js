@@ -1,4 +1,4 @@
-// Play Machine Launcher UI — lightweight Big Picture presentation with minimal
+// PS Machine Launcher UI — lightweight Big Picture presentation with minimal
 // DOM/GPU overhead and anti-panic guard hook ("Forzar arranque").
 (function () {
   'use strict';
@@ -34,7 +34,7 @@
   brandBar.appendChild(svg);
 
   var brandText = el('div', null, brandBar);
-  el('div', 'brandTitle', brandText, 'Play Machine');
+  el('div', 'brandTitle', brandText, 'PS Machine');
   el('div', 'brandSub', brandText, 'PS5 Linux Boot · PMCH00001 (:18183)');
 
   // Anti-kernel-panic warning banner + manual override button
@@ -61,7 +61,7 @@
 
   var config = window.PMCH_PAGE || {};
   var footer = el('footer', 'footer', document.body);
-  el('div', 'buildInfo', footer, 'Play Machine' +
+  el('div', 'buildInfo', footer, 'PS Machine' +
     (config.version ? ' v' + config.version : '') +
     (config.buildTime ? ' · ' + config.buildTime : ''));
   el('div', 'sourceInfo', footer,
@@ -79,10 +79,10 @@
     progress.setAttribute('aria-valuetext', message);
     progress.setAttribute('data-state', state || 'running');
   }
-  update(5, 'Iniciando Play Machine…');
+  update(5, 'Iniciando PS Machine…');
 
   // Bridge invoked by payloads/autoloader.js when :9021 or uid==0 is detected
-  window.PlayMachineGuard = {
+  window.PSMachineGuard = {
     pause: function (opts) {
       var canForce = !!(opts && opts.canForce);
       guardPanel.className = 'visible';
@@ -125,7 +125,7 @@
     if (/already active on 127\.0\.0\.1:9021|already jailbroken \(uid 0\)/i.test(text)) {
       guardPanel.className = 'visible';
       forceBtn.style.display = 'none';
-      forceHint.textContent = 'Reinicia la PS5 en frío (sin kstuff) y abre Play Machine para arrancar Linux limpio.';
+      forceHint.textContent = 'Reinicia la PS5 en frío (sin kstuff) y abre PS Machine para arrancar Linux limpio.';
       update(100, 'Entorno ya activo — reinicia la PS5 para arrancar Linux limpio.', 'warn');
       return;
     }

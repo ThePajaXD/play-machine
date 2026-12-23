@@ -1,11 +1,11 @@
 /*
- * Play Machine — v0.2 Offline Launcher Payload (MIT)
+ * PS Machine — v0.2 Offline Launcher Payload (MIT)
  * Author: @ThePajaXD
  *
  * Inspired by the offline tile/server UX of Edigax/PS5-LiteJB (no code or
  * exploits copied). Runs on PS5 FW 13.60 via elfldr / Payload Manager:
  *   1. Shows a native PS5 notification popup.
- *   2. Serves the Play Machine dark UI from /data/play-machine/PPSA99100/
+ *   2. Serves the PS Machine dark UI from /data/ps-machine/PPSA99100/
  *      on TCP port 18282 (distinct from PS5-LiteJB's 18182).
  *   3. Exposes /api/status (JSON) and /api/stop (clean shutdown).
  */
@@ -25,7 +25,7 @@
 #define PM_VERSION   "0.2.0"
 #define PM_TITLE_ID  "PPSA99100"
 #define PM_PORT      18282
-#define PM_BASE_DIR  "/data/play-machine/PPSA99100"
+#define PM_BASE_DIR  "/data/ps-machine/PPSA99100"
 #define PM_BUF_SIZE  16384
 
 typedef struct notify_request {
@@ -133,7 +133,7 @@ static void handle_client(int cfd) {
         char json[256];
         int jlen = snprintf(
             json, sizeof(json),
-            "{\"project\":\"Play Machine\",\"version\":\"%s\",\"titleId\":\"%s\","
+            "{\"project\":\"PS Machine\",\"version\":\"%s\",\"titleId\":\"%s\","
             "\"port\":%d,\"author\":\"@ThePajaXD\",\"status\":\"ok\"}\n",
             PM_VERSION, PM_TITLE_ID, PM_PORT);
         send_response(cfd, "200 OK", "application/json; charset=utf-8", json, (size_t)jlen);
@@ -173,7 +173,7 @@ int main(void) {
 
     int srv = socket(AF_INET, SOCK_STREAM, 0);
     if (srv < 0) {
-        pm_notify("Play Machine: socket() failed");
+        pm_notify("PS Machine: socket() failed");
         return 1;
     }
 
@@ -187,19 +187,19 @@ int main(void) {
     addr.sin_port = htons(PM_PORT);
 
     if (bind(srv, (struct sockaddr *)&addr, sizeof(addr)) < 0) {
-        pm_notify("Play Machine: port %d busy", PM_PORT);
+        pm_notify("PS Machine: port %d busy", PM_PORT);
         close(srv);
         return 1;
     }
 
     if (listen(srv, 8) < 0) {
-        pm_notify("Play Machine: listen() failed");
+        pm_notify("PS Machine: listen() failed");
         close(srv);
         return 1;
     }
 
-    pm_notify("Play Machine v%s ready\nOpen http://127.0.0.1:%d", PM_VERSION, PM_PORT);
-    printf("[Play Machine] v%s serving %s on port %d\n", PM_VERSION, PM_BASE_DIR, PM_PORT);
+    pm_notify("PS Machine v%s ready\nOpen http://127.0.0.1:%d", PM_VERSION, PM_PORT);
+    printf("[PS Machine] v%s serving %s on port %d\n", PM_VERSION, PM_BASE_DIR, PM_PORT);
 
     while (g_running) {
         struct sockaddr_in caddr;
@@ -211,6 +211,6 @@ int main(void) {
     }
 
     close(srv);
-    pm_notify("Play Machine stopped");
+    pm_notify("PS Machine stopped");
     return 0;
 }

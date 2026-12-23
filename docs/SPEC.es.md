@@ -1,4 +1,4 @@
-# Play Machine — Especificación Completa del Producto (ES)
+# PS Machine — Especificación Completa del Producto (ES)
 
 **Autor / Creador:** `@ThePajaXD`  
 **Licencia:** MIT (marca, ícono, UI, scripts y documentación propios)  
@@ -8,20 +8,20 @@
 
 ## 1. Visión e idea del proyecto
 
-**Play Machine** convierte una PS5 con Linux en una consola SteamOS limpia, **con una sola identidad visual, cero relleno y máxima estabilidad**. Cada módulo y ajuste nace de pruebas reales en hardware.
+**PS Machine** convierte una PS5 con Linux en una consola SteamOS limpia, **con una sola identidad visual, cero relleno y máxima estabilidad**. Cada módulo y ajuste nace de pruebas reales en hardware.
 
 ## 2. Principios de diseño
 
 1. **Estabilidad ante todo** — ajustes conservadores, `IgnorePkg = linux-ps5`, verificación SHA-256 del kernel, respaldo automático de `/boot/efi` y rollback en un comando.
-2. **Idempotente y reversible** — cada módulo de `linux-kit/` soporta `--dry-run`, respalda archivos en `/var/lib/play-machine/backups/<run-id>/` y se puede re-ejecutar sin romper nada.
+2. **Idempotente y reversible** — cada módulo de `linux-kit/` soporta `--dry-run`, respalda archivos en `/var/lib/ps-machine/backups/<run-id>/` y se puede re-ejecutar sin romper nada.
 3. **Proyecto limpio y legal** — sin logos de Sony/Valve, sin firmware propietario, sin exploits ni binarios precompilados subidos al repo. Todo lo upstream se descarga en local con créditos explícitos.
 4. **Experiencia consola** — interfaz oscura minimalista estilo Big Picture, un solo botón principal, barra de estado, selector EN/ES y soporte teclado/mando.
 
 ## 3. Arquitectura
 
 ```text
-play-machine/
-├── assets/                   # Ícono oficial Play Machine (SVG oscuro/claro + PNG)
+ps-machine/
+├── assets/                   # Ícono oficial PS Machine (SVG oscuro/claro + PNG)
 ├── web-launcher/             # UI oscura de 1 botón + script para obtener loaders upstream
 ├── ps5-app/                  # Scaffold de app nativa PS5 (PPSA99100), icon0/pic0/pic1 y empaquetado FTP
 ├── linux-kit/                # Scripts modulares idempotentes (--dry-run, backup, rollback)
@@ -43,7 +43,7 @@ play-machine/
 | Componente | Opciones principales |
 | --- | --- |
 | `web-launcher/setup-upstream.sh` | `--dry-run`, `--clean`, `LITEJB_REPO`, `LOADER_REPO` |
-| `ps5-app/pack-ftp.sh` | Genera `dist/play-machine-ftp/PPSA99100/` + `.zip` listo para subir por FTP |
+| `ps5-app/pack-ftp.sh` | Genera `dist/ps-machine-ftp/PPSA99100/` + `.zip` listo para subir por FTP |
 | `linux-kit/install.sh` | `--dry-run`, `--all`, `--module <nombre>`, `--rollback <backup-id>`, `--list` |
 | `01-network.sh` | `--profile "<SSID>"`, `--dns 1.1.1.1,8.8.8.8` |
 | `02-system.sh` | `fstrim.timer`, `zram0 zstd` (50% RAM), governor `performance`, `sysctl`, `IgnorePkg = linux-ps5`, `SystemMaxUse=100M` |

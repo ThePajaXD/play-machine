@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Smoke tests for Play Machine WebKit Installer (PMCH00001) build outputs."""
+"""Smoke tests for PS Machine WebKit Installer (PMCH00001) build outputs."""
 
 import json
 import os
@@ -25,12 +25,12 @@ def main():
     assert param["applicationCategoryType"] == 65536
     assert param["deeplinkUri"] == "http://127.0.0.1:18183/app/index.html"
     for lang in ("en-US", "es-419", "es-ES"):
-        assert param["localizedParameters"][lang]["titleName"] == "Play Machine"
+        assert param["localizedParameters"][lang]["titleName"] == "PS Machine"
 
     # 2. C header & HTTP server isolation checks
-    assert_contains(os.path.join(ROOT, "include", "playmachine.h"), "#define PMCH_PORT 18183")
-    assert_contains(os.path.join(ROOT, "include", "playmachine.h"), '#define PMCH_TITLE_ID "PMCH00001"')
-    assert_contains(os.path.join(ROOT, "include", "playmachine.h"), '#define PMCH_THREAD_NAME "playmachine.elf"')
+    assert_contains(os.path.join(ROOT, "include", "psmachine.h"), "#define PMCH_PORT 18183")
+    assert_contains(os.path.join(ROOT, "include", "psmachine.h"), '#define PMCH_TITLE_ID "PMCH00001"')
+    assert_contains(os.path.join(ROOT, "include", "psmachine.h"), '#define PMCH_THREAD_NAME "psmachine.elf"')
     assert_contains(os.path.join(ROOT, "src", "http_server.c"), "confirm=all-webkit-apps")
     assert_not_contains(os.path.join(ROOT, "src", "main.c"), "autoload.txt")
     assert_not_contains(os.path.join(ROOT, "src", "http_server.c"), "autoload.txt")
@@ -45,7 +45,7 @@ def main():
         assert_contains(manifest, "ps5-linux-loader-")
         assert_not_contains(manifest, "autoload.txt")
 
-    print("All Play Machine WebKit build checks passed!")
+    print("All PS Machine WebKit build checks passed!")
     return 0
 
 

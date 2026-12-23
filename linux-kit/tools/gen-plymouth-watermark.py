@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Render Play Machine watermark.png (520x340) for the Plymouth two-step theme (MIT)."""
+"""Render PS Machine watermark.png (520x340) for the Plymouth two-step theme (MIT)."""
 
 import os
 import sys
@@ -11,7 +11,7 @@ WM_COLOR = (215, 224, 238, 255)
 
 
 def render_logo(size=250):
-    """Supersampled Play Machine glyph matching assets/icon-dark.svg."""
+    """Supersampled PS Machine glyph matching assets/icon-dark.svg."""
     s_raw = size * 2
     im = Image.new("RGBA", (s_raw, s_raw), (0, 0, 0, 0))
     d = ImageDraw.Draw(im)
@@ -53,7 +53,7 @@ def main():
     canvas.alpha_composite(logo, ((w - logo.width) // 2, 10))
 
     font = load_font(28)
-    wordmark = "P L A Y   M A C H I N E"
+    wordmark = "P S   M A C H I N E"
     draw = ImageDraw.Draw(canvas)
     bbox = draw.textbbox((0, 0), wordmark, font=font)
     tw, th = bbox[2] - bbox[0], bbox[3] - bbox[1]

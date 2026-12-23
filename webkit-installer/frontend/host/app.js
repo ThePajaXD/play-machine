@@ -1,4 +1,4 @@
-// Play Machine PC Host UI — installs PlayMachine_WebKit_vX.Y.Z.elf via User's Guide.
+// PS Machine PC Host UI — installs PSMachine_WebKit_vX.Y.Z.elf via User's Guide.
 (function () {
   'use strict';
   var output = document.getElementById('console');
@@ -32,7 +32,7 @@
   brandBar.appendChild(svg);
 
   var brandText = el('div', null, brandBar);
-  el('div', 'brandTitle', brandText, 'Play Machine — PC Setup Host');
+  el('div', 'brandTitle', brandText, 'PS Machine — PC Setup Host');
   el('div', 'brandSub', brandText, 'Instalando PMCH00001 (:18183) vía Guía del Usuario');
 
   var progress = el('div', 'progressContainer', loader);
@@ -45,7 +45,7 @@
 
   var config = window.PMCH_PAGE || {};
   var footer = el('footer', 'footer', document.body);
-  el('div', 'buildInfo', footer, 'Play Machine Host' +
+  el('div', 'buildInfo', footer, 'PS Machine Host' +
     (config.version ? ' v' + config.version : '') +
     (config.buildTime ? ' · ' + config.buildTime : ''));
   el('div', 'sourceInfo', footer, 'Créditos: Edigax/PS5-LiteJB · itsPLK · ufm42 · ps5-linux · ps5-payload-dev');
@@ -60,7 +60,7 @@
     label.textContent = message;
     progress.setAttribute('data-state', state || 'running');
   }
-  update(5, 'Iniciando instalador Play Machine…');
+  update(5, 'Iniciando instalador PS Machine…');
 
   function readLine(line) {
     var text = line.textContent || '';
@@ -75,7 +75,7 @@
     if (error) { update(percent, 'Error en instalación. Revisa el log.', 'error'); return; }
     if (finished) return;
     if (/Autoload: sent \d+ bytes/.test(text)) { sent = true; update(98, 'Abriendo instalador offline en :18183…'); }
-    else if (/Staging and sending|Autoload: staging/i.test(text)) update(90, 'Enviando PlayMachine_WebKit.elf…');
+    else if (/Staging and sending|Autoload: staging/i.test(text)) update(90, 'Enviando PSMachine_WebKit.elf…');
     else if (/completed|we are root/i.test(text)) update(75, 'Servicio local listo…');
     else if (/userland ready/i.test(text)) update(30, 'Motor WebKit listo…');
   }

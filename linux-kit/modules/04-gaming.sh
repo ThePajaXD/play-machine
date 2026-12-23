@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Play Machine — Module 04: Gaming Stack & Low-Latency Tuning
+# PS Machine — Module 04: Gaming Stack & Low-Latency Tuning
 # Includes: Decky Loader v4.0.0, Panel de Control (Hooandee), GE-Proton11,
 #           Gamescope real-time (--rt + cap_sys_nice + SteamOS3 UI flags),
 #           PipeWire low-latency audio (256 @ 48 kHz), optional 8-bit RGB SDR
@@ -201,7 +201,7 @@ if [[ "${SKIP_LATENCY}" -eq 0 ]]; then
     fi
     for helper in steamos-update jupiter-biosupdate; do
       pm_write_file "/usr/bin/steamos-polkit-helpers/${helper}" "#!/bin/sh
-# Play Machine (MIT): rolling-release distro managed via pacman/linux-kit; return 7 (up to date).
+# PS Machine (MIT): rolling-release distro managed via pacman/linux-kit; return 7 (up to date).
 exit 7
 " 0755
     done
@@ -253,7 +253,7 @@ debug(\"Registered PS5 sRGB display override\")
     pm_ok "Set unShaderBackgroundProcessingThreads ${SHADER_BG_THREADS} in ${STEAM_DEV_CFG}"
   fi
 
-  PW_CONF="${STEAM_HOME}/.config/pipewire/pipewire.conf.d/99-play-machine-low-latency.conf"
+  PW_CONF="${STEAM_HOME}/.config/pipewire/pipewire.conf.d/99-ps-machine-low-latency.conf"
   pm_write_file "${PW_CONF}" "context.properties = {
     default.clock.rate = 48000
     default.clock.allowed-rates = [ 44100 48000 ]
@@ -285,7 +285,7 @@ fi
 # 6. Optional 8-bit RGB SDR lock (max_bpc=8 for clean HDMI 2.0 1440p@120Hz bandwidth)
 if [[ "${ENABLE_RGB_8BIT}" -eq 1 ]]; then
   pm_write_file "/usr/local/bin/dp-link-lock" "#!/bin/sh
-# Play Machine: lock DP-1 to 8-bit RGB SDR (bpc=8) for HDMI 2.0 1440p@120Hz + FreeSync headroom.
+# PS Machine: lock DP-1 to 8-bit RGB SDR (bpc=8) for HDMI 2.0 1440p@120Hz + FreeSync headroom.
 f=/sys/kernel/debug/dri/0/DP-1/max_bpc
 mountpoint -q /sys/kernel/debug || mount -t debugfs none /sys/kernel/debug
 for i in \$(seq 60); do [ -e \"\$f\" ] && break; sleep 0.5; done
@@ -350,7 +350,7 @@ HandleSuspendKey=suspend
 HandleHibernateKey=ignore
 "
   pm_write_file "/etc/systemd/system-sleep/98-ps5-dp-link-lock-resume.sh" "#!/usr/bin/env bash
-# Play Machine: re-apply 8-bit RGB SDR (max_bpc=8) after S3 resume.
+# PS Machine: re-apply 8-bit RGB SDR (max_bpc=8) after S3 resume.
 [ \"\${1:-}\" = \"post\" ] || exit 0
 if [ -x /usr/local/bin/dp-link-lock ]; then
   /usr/local/bin/dp-link-lock >/dev/null 2>&1 || true
@@ -358,7 +358,7 @@ fi
 exit 0
 " 0755
   pm_write_file "/etc/systemd/system-sleep/99-ps5-mt7921-resume.sh" "#!/usr/bin/env bash
-# Play Machine: recover MT7921 Wi-Fi after S3 resume only if interface failed to return.
+# PS Machine: recover MT7921 Wi-Fi after S3 resume only if interface failed to return.
 set -u
 [ \"\${1:-}\" = \"post\" ] || exit 0
 sleep 2
@@ -374,17 +374,17 @@ exit 0
 " 0755
 fi
 
-# 9. Optional Play Machine Boot Splash & Steam Startup Movie (--boot-splash)
+# 9. Optional PS Machine Boot Splash & Steam Startup Movie (--boot-splash)
 if [[ "${ENABLE_BOOT_SPLASH}" -eq 1 ]]; then
   TOOLS_DIR="${SCRIPT_DIR}/../tools"
   if [[ "${PM_DRY_RUN}" -eq 1 ]]; then
-    pm_log "[dry-run] Install plymouth, populate /usr/share/plymouth/themes/play-machine/ (all two-step PNGs + 520x340 watermark.png)"
+    pm_log "[dry-run] Install plymouth, populate /usr/share/plymouth/themes/ps-machine/ (all two-step PNGs + 520x340 watermark.png)"
     pm_log "[dry-run] Silence /boot/efi/cmdline.txt (remove console=tty0, add quiet splash loglevel=3 plymouth.ignore-serial-consoles)"
     pm_log "[dry-run] Silence tty1 (~/.hushlogin, getty@tty1 --noissue + After=dp-link-lock.service) and wire plymouth quit --retain-splash"
     pm_log "[dry-run] Generate deck_startup.webm + symlink steam_os_startup.webm in ${STEAM_HOME}/.local/share/Steam/config/uioverrides/movies/"
   else
     command -v plymouthd >/dev/null 2>&1 || pacman -S --needed --noconfirm plymouth
-    THEME_DIR="/usr/share/plymouth/themes/play-machine"
+    THEME_DIR="/usr/share/plymouth/themes/ps-machine"
     mkdir -p "${THEME_DIR}"
     cp -a /usr/share/plymouth/themes/spinner/animation-*.png /usr/share/plymouth/themes/spinner/throbber-*.png "${THEME_DIR}/" 2>/dev/null || true
     for req_png in lock.png bullet.png entry.png capslock.png keyboard.png keymap-render.png; do
@@ -395,16 +395,16 @@ if [[ "${ENABLE_BOOT_SPLASH}" -eq 1 ]]; then
     if python3 -c "import PIL" 2>/dev/null && [[ -f "${TOOLS_DIR}/gen-plymouth-watermark.py" ]]; then
       python3 "${TOOLS_DIR}/gen-plymouth-watermark.py" "${THEME_DIR}/watermark.png"
     fi
-    pm_write_file "${THEME_DIR}/play-machine.plymouth" "[Plymouth Theme]
-Name=Play Machine
-Description=Minimalist dark console boot splash with Play Machine logo and spinner
+    pm_write_file "${THEME_DIR}/ps-machine.plymouth" "[Plymouth Theme]
+Name=PS Machine
+Description=Minimalist dark console boot splash with PS Machine logo and spinner
 ModuleName=two-step
 
 [two-step]
 Font=Adwaita Sans 12
 TitleFont=Adwaita Sans Light 26
 MonospaceFont=Adwaita Mono 12
-ImageDir=/usr/share/plymouth/themes/play-machine
+ImageDir=/usr/share/plymouth/themes/ps-machine
 DialogHorizontalAlignment=.5
 DialogVerticalAlignment=.382
 TitleHorizontalAlignment=.5
@@ -435,7 +435,7 @@ UseEndAnimation=false
 UseFirmwareBackground=false
 "
     pm_write_file "/etc/plymouth/plymouthd.conf" "[Daemon]
-Theme=play-machine
+Theme=ps-machine
 ShowDelay=0
 DeviceTimeout=15
 "
@@ -446,7 +446,7 @@ DeviceTimeout=15
     # Silence tty1 & keep Plymouth visible until dp-link-lock finishes
     touch "${STEAM_HOME}/.hushlogin"
     chown "${STEAM_USER}:${STEAM_USER}" "${STEAM_HOME}/.hushlogin"
-    pm_write_file "/etc/systemd/system/getty@tty1.service.d/20-play-machine-quiet.conf" "[Unit]
+    pm_write_file "/etc/systemd/system/getty@tty1.service.d/20-ps-machine-quiet.conf" "[Unit]
 After=dp-link-lock.service
 
 [Service]

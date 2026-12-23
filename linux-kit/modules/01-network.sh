@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Play Machine — Module 01: Network (MT7921 + IPv4 stability)
+# PS Machine — Module 01: Network (MT7921 + IPv4 stability)
 
 set -euo pipefail
 SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"

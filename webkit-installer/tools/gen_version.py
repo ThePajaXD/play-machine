@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generate version metadata for Play Machine WebKit Installer (PMCH00001)."""
+"""Generate version metadata for PS Machine WebKit Installer (PMCH00001)."""
 
 import datetime
 import json
@@ -9,7 +9,7 @@ import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 VERSION_FILE = os.path.join(ROOT, "VERSION")
-HEADER = os.path.join(ROOT, "include", "playmachine_version.h")
+HEADER = os.path.join(ROOT, "include", "psmachine_version.h")
 PARAM_TEMPLATE = os.path.join(ROOT, "assets", "param.json.template")
 PARAM_JSON = os.path.join(ROOT, "assets", "param.json")
 VERSION_PLACEHOLDER = b"[[VERSION_PLACEHOLDER]]"
@@ -92,7 +92,7 @@ def main(argv=None):
         print(info["build_time"])
         return 0
     if argv and argv[0] == "--title":
-        print(f"Play Machine v{info['full']} (built {info['build_time']})")
+        print(f"PS Machine v{info['full']} (built {info['build_time']})")
         return 0
     if len(argv) == 2 and argv[0] == "--page-config":
         config = {"version": info["full"], "buildTime": info["build_time"]}

@@ -1,8 +1,8 @@
-# Contributing to Play Machine
+# Contributing to PS Machine
 
-Thank you for helping make **Play Machine** simpler, cleaner, and more stable for everyone!
+Thank you for helping make **PS Machine** simpler, cleaner, and more stable for everyone!
 
-**Play Machine** (Beta) is an open, community-driven kit by **`@ThePajaXD`** licensed under **MIT**.
+**PS Machine** (Beta) is an open, community-driven kit by **`@ThePajaXD`** licensed under **MIT**.
 
 ## What We Accept
 
@@ -21,6 +21,6 @@ Thank you for helping make **Play Machine** simpler, cleaner, and more stable fo
 
 ```bash
 bash -n linux-kit/install.sh linux-kit/lib/common.sh linux-kit/modules/*.sh
-python3 -m py_compile tools/fast-transfer/fast-transfer.py web-launcher/play-machine-host.py ps5-app/theme-y2jb.py
+python3 -m py_compile tools/fast-transfer/fast-transfer.py web-launcher/ps-machine-host.py ps5-app/theme-y2jb.py
 ./linux-kit/install.sh --dry-run --all
 ```

@@ -1,4 +1,4 @@
-name: Validate Play Machine
+name: Validate PS Machine
 
 on:
   push:
@@ -20,7 +20,7 @@ jobs:
 
       - name: Check Python syntax, JSON & WebKit installer checks
         run: |
-          python3 -m py_compile tools/fast-transfer/fast-transfer.py web-launcher/play-machine-host.py ps5-app/generate-assets.py ps5-app/theme-y2jb.py webkit-installer/tools/*.py linux-kit/tools/*.py
+          python3 -m py_compile tools/fast-transfer/fast-transfer.py web-launcher/ps-machine-host.py ps5-app/generate-assets.py ps5-app/theme-y2jb.py webkit-installer/tools/*.py linux-kit/tools/*.py
           python3 -m json.tool ps5-app/sce_sys/param.json > /dev/null
           python3 -m json.tool webkit-installer/assets/param.json.template > /dev/null
           python3 webkit-installer/tools/test_build.py
@@ -37,5 +37,5 @@ jobs:
 
       - uses: actions/upload-artifact@v4
         with:
-          name: play-machine-ftp-bundle
-          path: dist/play-machine-ftp.zip
+          name: ps-machine-ftp-bundle
+          path: dist/ps-machine-ftp.zip

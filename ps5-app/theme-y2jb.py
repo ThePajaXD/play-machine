@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""Play Machine — Aesthetic Y2JB (PPSA01650) Theme & Rename Tool (MIT)
+"""PS Machine — Aesthetic Y2JB (PPSA01650) Theme & Rename Tool (MIT)
 
 Author: @ThePajaXD
 Verified on real PS5 FW 13.60 hardware:
-  - Safely backs up, applies, or restores the clean minimalist Play Machine
+  - Safely backs up, applies, or restores the clean minimalist PS Machine
     icon + 4K splash screens on /user/appmeta/PPSA01650/ over FTP.
   - Optional --rename-db safely updates visible display name in app.db &
     appinfo.db (leaving param.json / Sony asa.sign / CONTENT_ID untouched),
@@ -101,7 +101,7 @@ def render_theme(out_dir: Path, subtle: bool = True) -> dict[str, Path]:
             f_title = ImageFont.truetype("/System/Library/Fonts/Helvetica.ttc", 120)
         except Exception:
             f_title = ImageFont.load_default()
-        title = "Play Machine"
+        title = "PS Machine"
         tb = draw.textbbox((0, 0), title, font=f_title)
         draw.text((1920 - (tb[2] - tb[0]) // 2, 1360), title, fill=fg, font=f_title)
 
@@ -233,7 +233,7 @@ def patch_dbs(backup_dir: Path, out_dir: Path, old_title: str, new_title: str) -
 
 
 def main() -> None:
-    ap = argparse.ArgumentParser(description="Play Machine Y2JB (PPSA01650) aesthetic theme & rename tool")
+    ap = argparse.ArgumentParser(description="PS Machine Y2JB (PPSA01650) aesthetic theme & rename tool")
     ap.add_argument("action", choices=("render", "backup", "apply", "restore", "rename-db", "restore-db"))
     ap.add_argument("--host", default="192.168.1.100")
     ap.add_argument("--port", type=int, default=2121)
@@ -241,8 +241,8 @@ def main() -> None:
     ap.add_argument("--backup-dir", type=Path, default=DEFAULT_BACKUP)
     ap.add_argument("--db-backup-dir", type=Path, default=DEFAULT_DB_BACKUP)
     ap.add_argument("--old-title", default="YouTube")
-    ap.add_argument("--title", default="Play Machine", help="Display title used by rename-db")
-    ap.add_argument("--with-text", action="store_true", help="Show 'Play Machine' wordmark under icon on splash")
+    ap.add_argument("--title", default="PS Machine", help="Display title used by rename-db")
+    ap.add_argument("--with-text", action="store_true", help="Show 'PS Machine' wordmark under icon on splash")
     args = ap.parse_args()
 
     if args.action == "render":
@@ -302,7 +302,7 @@ def main() -> None:
                 ftp.storbinary(f"STOR {REMOTE_META}/{name}", fh, blocksize=65536)
             print(f"[apply] {REMOTE_META}/{name} ({path.stat().st_size} B)")
 
-        print("[ok] Play Machine Y2JB theme applied (param.json kept untouched). Run 'rename-db' to change visible title, then reboot PS5.")
+        print("[ok] PS Machine Y2JB theme applied (param.json kept untouched). Run 'rename-db' to change visible title, then reboot PS5.")
 
 
 if __name__ == "__main__":

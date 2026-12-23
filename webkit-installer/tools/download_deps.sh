@@ -62,7 +62,7 @@ if os.path.isfile(dest) and os.path.isfile(sidecar):
         sys.exit(0)
 
 def fetch(url, attempts=5):
-    headers = {"User-Agent": "play-machine-build", "Accept-Encoding": "gzip"}
+    headers = {"User-Agent": "ps-machine-build", "Accept-Encoding": "gzip"}
     token = os.environ.get("GITHUB_TOKEN")
     if token and "api.github.com" in url:
         headers["Authorization"] = f"Bearer {token}"

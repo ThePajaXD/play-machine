@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Play Machine — Generate PS5 sce_sys DDS splash assets (MIT)
+"""PS Machine — Generate PS5 sce_sys DDS splash assets (MIT)
 
 Converts pic0.png / pic1.png (1920x1080) into uncompressed DX10
 R8G8B8A8_UNORM DDS files (exact size: 8,294,548 bytes) matching the

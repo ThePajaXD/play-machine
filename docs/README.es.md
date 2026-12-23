@@ -1,4 +1,4 @@
-# Play Machine — Documentación
+# PS Machine — Documentación
 
 - [Resumen (ES)](../README.es.md) · [Overview (EN)](../README.md)
 - [Especificación del producto (ES)](SPEC.es.md) · [Specification (EN)](SPEC.md)

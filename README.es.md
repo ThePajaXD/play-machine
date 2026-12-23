@@ -1,8 +1,8 @@
 <p align="center">
-  <img src="assets/icon-dark.svg" width="96" height="96" alt="Ícono de Play Machine">
+  <img src="assets/icon-dark.svg" width="96" height="96" alt="Ícono de PS Machine">
 </p>
 
-<h1 align="center">Play Machine <sup>Beta</sup></h1>
+<h1 align="center">PS Machine <sup>Beta</sup></h1>
 
 <p align="center">
   <strong>Beta</strong> — Kit modular enfocado en estabilidad real para <strong>CachyOS / SteamOS</strong> en PS5 (FW <code>13.60</code> · kernel <code>7.3.3-770c0a6</code> · Modo Reposo S3).<br>
@@ -12,7 +12,7 @@
 ---
 
 <p align="center">
-  <img src="assets/ps5-homescreen-pmch00001.jpg" width="840" alt="Play Machine (PMCH00001) en la pantalla principal de PS5">
+  <img src="assets/ps5-homescreen-pmch00001.jpg" width="840" alt="PS Machine (PMCH00001) en la pantalla principal de PS5">
 </p>
 
 ## Qué incluye
@@ -69,4 +69,4 @@ sudo ./linux-kit/modules/05-kernel-manager.sh --rollback <version-kernel-anterio
 ## Licencia y aviso
 
 Creado por **`@ThePajaXD`**. La interfaz, marca, ícono, scripts y documentación propios se distribuyen bajo licencia **MIT** ([LICENSE](LICENSE)).
-Este repositorio no incluye firmware propietario, exploits ni binarios de terceros. **Play Machine** es un proyecto independiente sin afiliación con Valve ni Sony.
+Este repositorio no incluye firmware propietario, exploits ni binarios de terceros. **PS Machine** es un proyecto independiente sin afiliación con Valve ni Sony.

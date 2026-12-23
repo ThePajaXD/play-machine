@@ -1,8 +1,8 @@
 /*
- * Play Machine WebKit Installer (PMCH00001) - Main Entry Point
+ * PS Machine WebKit Installer (PMCH00001) - Main Entry Point
  *
  * Native PS5 ELF that starts a temporary HTTP server on port 18183, launches
- * the PS5 browser to populate the offline AppCache, installs the Play Machine
+ * the PS5 browser to populate the offline AppCache, installs the PS Machine
  * homescreen tile (PMCH00001) once caching completes, and exits cleanly.
  *
  * Based on Edigax/PS5-LiteJB and itsPLK/ps5-webkit-remote-loader.
@@ -19,7 +19,7 @@
 #include <sys/sysctl.h>
 #include <unistd.h>
 
-#include "playmachine.h"
+#include "psmachine.h"
 #include "http_server.h"
 #include "ps5_launcher.h"
 
@@ -79,7 +79,7 @@ int main(void) {
 
     syscall(SYS_thr_set_name, -1, PMCH_THREAD_NAME);
 
-    /* Stop any previous Play Machine installer instance only (never touches
+    /* Stop any previous PS Machine installer instance only (never touches
      * WKAL00001 / LITE00001 or other background services). */
     while ((pid = find_pid(PMCH_THREAD_NAME)) > 0) {
         if (kill(pid, SIGKILL)) {
@@ -89,7 +89,7 @@ int main(void) {
         sleep(1);
     }
 
-    installer_log("[PMCH] Play Machine WebKit Installer v%s (built %s) on port %d...\n",
+    installer_log("[PMCH] PS Machine WebKit Installer v%s (built %s) on port %d...\n",
                   PMCH_FULL_VERSION, PMCH_BUILD_TIME, PMCH_PORT);
 
     int err;
@@ -118,7 +118,7 @@ int main(void) {
 
     if (NULL == daemon) {
         installer_log("[PMCH] Failed to start HTTP daemon on port %d!\n", PMCH_PORT);
-        installer_notify("Play Machine Installer: Error\nHTTP server failed on :18183");
+        installer_notify("PS Machine Installer: Error\nHTTP server failed on :18183");
         return 1;
     }
 
@@ -158,7 +158,7 @@ int main(void) {
     }
 
     if (atomic_load(&install_completed)) {
-        installer_notify("Play Machine v%s (PMCH00001)\nInstalled & cached on :18183!", PMCH_FULL_VERSION);
+        installer_notify("PS Machine v%s (PMCH00001)\nInstalled & cached on :18183!", PMCH_FULL_VERSION);
     }
     installer_log_wakeup();
 

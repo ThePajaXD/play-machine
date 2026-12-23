@@ -1,4 +1,4 @@
-name: Build PS5 Payload ELF (Play Machine)
+name: Build PS5 Payload ELF (PS Machine)
 
 on:
   workflow_dispatch:
@@ -27,24 +27,24 @@ jobs:
           make -C /tmp/ps5-payload-sdk
           sudo make -C /tmp/ps5-payload-sdk DESTDIR=/opt/ps5-payload-sdk install
 
-      - name: Compile play-machine.elf
+      - name: Compile ps-machine.elf
         env:
           PS5_PAYLOAD_SDK: /opt/ps5-payload-sdk
         run: |
           make -C ps5-app all
-          ls -lh ps5-app/build/play-machine.elf
+          ls -lh ps5-app/build/ps-machine.elf
 
       - name: Build FTP bundle with DX10 DDS assets
         run: |
           chmod +x ps5-app/pack-ftp.sh ps5-app/generate-assets.py
           ./ps5-app/pack-ftp.sh
-          cp -f ps5-app/build/play-machine.elf dist/play-machine-ftp/PPSA99100/play-machine.elf
-          (cd dist/play-machine-ftp && zip -qr ../play-machine-ftp.zip PPSA99100/play-machine.elf)
+          cp -f ps5-app/build/ps-machine.elf dist/ps-machine-ftp/PPSA99100/ps-machine.elf
+          (cd dist/ps-machine-ftp && zip -qr ../ps-machine-ftp.zip PPSA99100/ps-machine.elf)
 
-      - name: Upload Play Machine PS5 artifact
+      - name: Upload PS Machine PS5 artifact
         uses: actions/upload-artifact@v4
         with:
-          name: play-machine-ps5-elf
+          name: ps-machine-ps5-elf
           path: |
-            ps5-app/build/play-machine.elf
-            dist/play-machine-ftp.zip
+            ps5-app/build/ps-machine.elf
+            dist/ps-machine-ftp.zip

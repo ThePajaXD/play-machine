@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""Play Machine — Offline Local/LAN Host (MIT)
+"""PS Machine — Offline Local/LAN Host (MIT)
 
 Author: @ThePajaXD
-Zero-dependency HTTP server mirroring play-machine.elf (port 18282) so you can
-preview or host the Play Machine web launcher from a PC, Mac, or PS5 browser.
+Zero-dependency HTTP server mirroring ps-machine.elf (port 18282) so you can
+preview or host the PS Machine web launcher from a PC, Mac, or PS5 browser.
 """
 
 from __future__ import annotations
@@ -20,9 +20,9 @@ TITLE_ID = "PPSA99100"
 ROOT_DIR = Path(__file__).resolve().parent.parent
 
 
-class PlayMachineHandler(BaseHTTPRequestHandler):
+class PSMachineHandler(BaseHTTPRequestHandler):
     def log_message(self, format: str, *args) -> None:
-        print(f"[play-machine] {self.address_string()} - {format % args}")
+        print(f"[ps-machine] {self.address_string()} - {format % args}")
 
     def _send_bytes(self, status: int, ctype: str, data: bytes) -> None:
         self.send_response(status)
@@ -49,7 +49,7 @@ class PlayMachineHandler(BaseHTTPRequestHandler):
 
         if route == "/api/status":
             payload = {
-                "project": "Play Machine",
+                "project": "PS Machine",
                 "version": VERSION,
                 "titleId": TITLE_ID,
                 "port": port,
@@ -77,17 +77,17 @@ class PlayMachineHandler(BaseHTTPRequestHandler):
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Play Machine local/LAN HTTP launcher host")
+    parser = argparse.ArgumentParser(description="PS Machine local/LAN HTTP launcher host")
     parser.add_argument("--host", default="127.0.0.1", help="Bind address (use 0.0.0.0 for LAN/PS5)")
     parser.add_argument("--port", type=int, default=18282, help="TCP port (default: 18282)")
     args = parser.parse_args()
 
-    srv = ThreadingHTTPServer((args.host, args.port), PlayMachineHandler)
-    print(f"[play-machine] v{VERSION} serving http://{args.host}:{args.port} (Ctrl+C to stop)")
+    srv = ThreadingHTTPServer((args.host, args.port), PSMachineHandler)
+    print(f"[ps-machine] v{VERSION} serving http://{args.host}:{args.port} (Ctrl+C to stop)")
     try:
         srv.serve_forever()
     except KeyboardInterrupt:
-        print("\n[play-machine] Stopped.")
+        print("\n[ps-machine] Stopped.")
     finally:
         srv.server_close()
 

@@ -1,4 +1,4 @@
-# Play Machine WebKit Installer (PMCH00001) — Native PS5 ELF + PC Setup Host.
+# PS Machine WebKit Installer (PMCH00001) — Native PS5 ELF + PC Setup Host.
 PYTHON := python3
 LOADER ?= build/upstream/ps5-webkit-remote-loader
 INSTALLER_COMMON := $(LOADER)/installer/common
@@ -40,7 +40,7 @@ ELFLDR_VIRTUAL := shared/elfldr-ps5-$(ELFLDR_TAG).elf
 LINUX_LOADER_COMMIT ?= 14276a7
 LINUX_LOADER_VIRTUAL ?= ps5-linux-loader-$(LINUX_LOADER_COMMIT).elf
 HOST_PAYLOAD ?= $(ELF)
-HOST_PAYLOAD_VIRTUAL ?= $(if $(filter-out installer.elf,$(notdir $(HOST_PAYLOAD))),$(notdir $(HOST_PAYLOAD)),PlayMachine_WebKit_v$(BUILD_VERSION).elf)
+HOST_PAYLOAD_VIRTUAL ?= $(if $(filter-out installer.elf,$(notdir $(HOST_PAYLOAD))),$(notdir $(HOST_PAYLOAD)),PSMachine_WebKit_v$(BUILD_VERSION).elf)
 
 STAGE := frontend/dist
 REGISTRY := include/file_registry.h include/file_registry.c
@@ -109,7 +109,7 @@ host: $(HOST_PAYLOAD) deps assets/icon.ico
 	    --ui-dir frontend/host
 	$(PYTHON) $(LOADER)/tools/build_host.py \
 	    --dir build/host \
-	    --version $(BUILD_VERSION) --name "PLAY MACHINE" --output play-machine-webkit-host.py
+	    --version $(BUILD_VERSION) --name "PS MACHINE" --output ps-machine-webkit-host.py
 
 test:
 	$(PYTHON) tools/test_build.py
@@ -117,6 +117,6 @@ test:
 
 clean:
 	rm -rf $(STAGE) build/autoloader build/host
-	rm -f $(ELF) $(REGISTRY) include/playmachine_version.h assets/param.json play-machine-webkit-host.py
+	rm -f $(ELF) $(REGISTRY) include/psmachine_version.h assets/param.json ps-machine-webkit-host.py
 
 .PHONY: all version print-version deps icons page registry host test clean

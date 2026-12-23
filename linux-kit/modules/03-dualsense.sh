@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Play Machine — Module 03: DualSense Bluetooth Stability & Fast Reconnect
+# PS Machine — Module 03: DualSense Bluetooth Stability & Fast Reconnect
 # Verified on real PS5 FW 13.60 + CachyOS/SteamOS PS5 (kernel 7.3.3-1).
 #
 # Key community-verified fixes (BlueZ + PS5-CachyOS):

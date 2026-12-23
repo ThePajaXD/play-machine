@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
   <meta charset="utf-8">
-  <title>Play Machine v[[VERSION_PLACEHOLDER]]</title>
+  <title>PS Machine v[[VERSION_PLACEHOLDER]]</title>
   <style>
     body {
       margin: 0;
@@ -18,7 +18,7 @@
   </style>
 </head>
 <body>
-  <p id="status">Iniciando Play Machine…</p>
+  <p id="status">Iniciando PS Machine…</p>
   <script>
   (function () {
     var version = '[[VERSION_PLACEHOLDER]]';
@@ -44,7 +44,7 @@
       if (fwArg) target += '?fw=' + encodeURIComponent(fwArg);
       location.replace(target);
     }).catch(function () {
-      status.textContent = 'Caché offline incompleto. Vuelve a ejecutar PlayMachine_WebKit.elf.';
+      status.textContent = 'Caché offline incompleto. Vuelve a ejecutar PSMachine_WebKit.elf.';
     });
   })();
   </script>

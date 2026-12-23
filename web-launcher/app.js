@@ -101,9 +101,9 @@
 
       setStatus(t("stage2"), 70, "busy");
       // Integration point for your locally fetched upstream entrypoint:
-      // window.PlayMachineAdapter.boot() can be provided by upstream/adapter.js.
-      if (window.PlayMachineAdapter && typeof window.PlayMachineAdapter.boot === "function") {
-        await window.PlayMachineAdapter.boot({
+      // window.PSMachineAdapter.boot() can be provided by upstream/adapter.js.
+      if (window.PSMachineAdapter && typeof window.PSMachineAdapter.boot === "function") {
+        await window.PSMachineAdapter.boot({
           onProgress: (msg, pct) => setStatus(msg, pct, "busy"),
         });
       }

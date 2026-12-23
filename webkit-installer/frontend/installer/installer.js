@@ -90,7 +90,7 @@
     cacheReady = true;
     installing = true;
     setProgress(100);
-    status.textContent = 'Instalando icono Play Machine (PMCH00001)…';
+    status.textContent = 'Instalando icono PS Machine (PMCH00001)…';
     detail.textContent = 'Caché offline verificado en :18183. Registrando app en el inicio…';
     fetch('/app/' + version + '/__complete__')
       .then(function (response) { return response.text(); })
@@ -104,10 +104,10 @@
           window.localStorage.removeItem('pmch_pending');
         } catch (error) { }
         stopLogs();
-        status.textContent = 'Play Machine instalado correctamente';
+        status.textContent = 'PS Machine instalado correctamente';
         status.className = 'status success';
         progress.className = 'progress success';
-        detail.textContent = 'Reinicia la PS5 en frío y abre "Play Machine" desde el menú principal para arrancar Linux limpio.';
+        detail.textContent = 'Reinicia la PS5 en frío y abre "PS Machine" desde el menú principal para arrancar Linux limpio.';
       })
       .catch(function (error) { fail(error.message); });
   }
@@ -150,7 +150,7 @@
   pollLogs();
   cache.addEventListener('downloading', function () {
     downloading = true;
-    appendLog('[AppCache] Descargando archivos offline de Play Machine (:18183)...\n');
+    appendLog('[AppCache] Descargando archivos offline de PS Machine (:18183)...\n');
   });
   cache.addEventListener('progress', function (event) {
     if (failed || cacheReady) return;

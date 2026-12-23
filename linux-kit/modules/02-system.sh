@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Play Machine — Module 02: System (fstrim, governor, zram0, anti-OOM swapfile/ananicy, IgnorePkg, sysctl, udev)
+# PS Machine — Module 02: System (fstrim, governor, zram0, anti-OOM swapfile/ananicy, IgnorePkg, sysctl, udev)
 
 set -euo pipefail
 SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
@@ -67,7 +67,7 @@ fi
 
 # 2c. Prioritize Steam shader pre-caching (fossilize_replay) for OOM before Steam/Gamescope
 if [[ -d /etc/ananicy.d || "${PM_DRY_RUN}" -eq 1 ]]; then
-  pm_write_file "/etc/ananicy.d/99-ps5-fossilize-oom.rules" "# Play Machine: ensure Steam shader pre-caching yields RAM before Steam/Gamescope
+  pm_write_file "/etc/ananicy.d/99-ps5-fossilize-oom.rules" "# PS Machine: ensure Steam shader pre-caching yields RAM before Steam/Gamescope
 { \"name\": \"fossilize_replay\", \"type\": \"BG_CPUIO\", \"oom_score_adj\": 500 }
 "
   if [[ "${PM_DRY_RUN}" -eq 0 ]] && systemctl is-active --quiet ananicy-cpp 2>/dev/null; then
@@ -78,7 +78,7 @@ fi
 # 3. CPU governor: performance (Zen 2 Oberon)
 GOV_SERVICE="/etc/systemd/system/ps5-cpu-performance.service"
 pm_write_file "${GOV_SERVICE}" "[Unit]
-Description=Play Machine — Set CPU scaling governor to performance
+Description=PS Machine — Set CPU scaling governor to performance
 After=multi-user.target
 
 [Service]
@@ -93,7 +93,7 @@ pm_run systemctl daemon-reload
 pm_run systemctl enable --now ps5-cpu-performance.service
 
 # 4. Stable sysctl defaults for gaming + zram
-SYSCTL_CONF="/etc/sysctl.d/90-play-machine.conf"
+SYSCTL_CONF="/etc/sysctl.d/90-ps-machine.conf"
 pm_write_file "${SYSCTL_CONF}" "vm.swappiness = 100
 vm.page-cluster = 0
 vm.vfs_cache_pressure = 50
@@ -122,7 +122,7 @@ if [[ -f "${PACMAN_CONF}" ]]; then
 fi
 
 # 6. Cap systemd journal size
-JOURNAL_CONF="/etc/systemd/journald.conf.d/90-play-machine.conf"
+JOURNAL_CONF="/etc/systemd/journald.conf.d/90-ps-machine.conf"
 pm_write_file "${JOURNAL_CONF}" "[Journal]
 SystemMaxUse=100M
 "
@@ -137,7 +137,7 @@ if [[ "${PM_DRY_RUN}" -eq 0 ]]; then
   done
 fi
 STORAGE_RULE="/etc/udev/rules.d/65-ps5-storage.rules"
-pm_write_file "${STORAGE_RULE}" "# Play Machine: run after 60-persistent-storage.rules so ID_MODEL and parent USB subsystem are available
+pm_write_file "${STORAGE_RULE}" "# PS Machine: run after 60-persistent-storage.rules so ID_MODEL and parent USB subsystem are available
 ACTION==\"add|change\", SUBSYSTEM==\"block\", KERNEL==\"sd[a-z]\", SUBSYSTEMS==\"usb\", ATTR{queue/rotational}=\"0\", ATTR{queue/scheduler}=\"mq-deadline\", ATTR{queue/read_ahead_kb}=\"256\"
 ACTION==\"add|change\", SUBSYSTEM==\"block\", KERNEL==\"sd[a-z]\", ATTR{queue/rotational}==\"0\", ATTR{queue/scheduler}=\"mq-deadline\", ATTR{queue/read_ahead_kb}=\"256\"
 "

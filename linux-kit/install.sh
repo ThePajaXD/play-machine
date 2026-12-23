@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Play Machine — Modular linux-kit Installer (MIT)
+# PS Machine — Modular linux-kit Installer (MIT)
 # Tested on PS5 FW 13.60 + CachyOS/SteamOS PS5 (kernel 7.3.3-1).
 
 set -euo pipefail
@@ -16,7 +16,7 @@ EXTRA_ARGS=()
 
 usage() {
   cat <<'EOF'
-Play Machine — linux-kit installer
+PS Machine — linux-kit installer
 
 Usage:
   install.sh [--dry-run] --all

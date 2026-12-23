@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Play Machine — Upstream Loader Setup (MIT)
+# PS Machine — Upstream Loader Setup (MIT)
 # Fetches third-party upstream repositories locally into web-launcher/upstream/
 # without bundling any external binaries or exploits in this repository.
 #
@@ -83,13 +83,13 @@ if [[ "$DRY_RUN" -eq 1 ]]; then
 else
   cat > "${MANIFEST}" <<EOF
 {
-  "project": "Play Machine",
+  "project": "PS Machine",
   "updated_at": "$(date -u +%Y-%m-%dT%H:%M:%SZ)",
   "sources": {
     "PS5-LiteJB": "${LITEJB_REPO}",
     "ps5-linux-loader": "${LOADER_REPO}"
   },
-  "note": "Review upstream licenses and attach your local adapter as upstream/adapter.js exposing window.PlayMachineAdapter.boot()."
+  "note": "Review upstream licenses and attach your local adapter as upstream/adapter.js exposing window.PSMachineAdapter.boot()."
 }
 EOF
   echo "[ok] Upstream setup complete. Manifest written to ${MANIFEST}"

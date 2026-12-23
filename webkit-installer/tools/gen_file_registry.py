@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generate C file registry + cache.appcache manifest for Play Machine (PMCH00001)."""
+"""Generate C file registry + cache.appcache manifest for PS Machine (PMCH00001)."""
 
 import os
 import sys
@@ -80,7 +80,7 @@ def compress_entry(data):
 def build_manifest(files, version, build_time, app_dir, pointer_path, marker_path):
     lines = [
         "CACHE MANIFEST",
-        f"# Play Machine v{version} (PMCH00001 :18183, built {build_time}) - auto-generated.",
+        f"# PS Machine v{version} (PMCH00001 :18183, built {build_time}) - auto-generated.",
         "",
         "CACHE:",
     ]

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Render a 5.5s 1080p60 Play Machine boot animation (deck_startup.webm) for Steam Gaming Mode (MIT)."""
+"""Render a 5.5s 1080p60 PS Machine boot animation (deck_startup.webm) for Steam Gaming Mode (MIT)."""
 
 import math
 import os
@@ -26,7 +26,7 @@ def ease_in_out_cubic(t):
 
 
 def render_logo(size=320):
-    """Supersampled Play Machine glyph matching assets/icon-dark.svg."""
+    """Supersampled PS Machine glyph matching assets/icon-dark.svg."""
     s_raw = size * 2
     im = Image.new("RGBA", (s_raw, s_raw), (0, 0, 0, 0))
     d = ImageDraw.Draw(im)
@@ -72,7 +72,7 @@ def main():
     logo_base = render_logo(320)
     glow_base = make_glow()
     font = load_font(30)
-    wordmark = "P L A Y   M A C H I N E"
+    wordmark = "P S   M A C H I N E"
 
     wm_layer = Image.new("RGBA", (800, 80), (0, 0, 0, 0))
     wd = ImageDraw.Draw(wm_layer)

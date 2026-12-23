@@ -1,5 +1,5 @@
 /*
- * Play Machine WebKit Installer - HTTP Server
+ * PS Machine WebKit Installer - HTTP Server
  *
  * Serves the embedded offline AppCache assets from file_registry.c on port
  * 18183 and handles /install, /version, /logs, /clear-webkit-data (guarded),
@@ -12,7 +12,7 @@
 #include <stdatomic.h>
 #include <microhttpd.h>
 
-#include "playmachine.h"
+#include "psmachine.h"
 #include "http_server.h"
 #include "file_registry.h"
 #include "inflate.h"

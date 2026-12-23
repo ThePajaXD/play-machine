@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Play Machine — Community All-in-One USB Staging Tool (MIT)
+# PS Machine — Community All-in-One USB Staging Tool (MIT)
 # Author: @ThePajaXD
 #
 # Prepares a clean folder structure ready to copy onto an external USB/SSD
@@ -56,11 +56,11 @@ sha256_cmd() {
   fi
 }
 
-echo "[play-machine] Staging USB AIO bundle -> ${OUT_DIR} (dry-run=${DRY_RUN})"
-run mkdir -p "${OUT_DIR}/image" "${OUT_DIR}/play-machine"
+echo "[ps-machine] Staging USB AIO bundle -> ${OUT_DIR} (dry-run=${DRY_RUN})"
+run mkdir -p "${OUT_DIR}/image" "${OUT_DIR}/ps-machine"
 
 for item in LICENSE README.md README.es.md CONTRIBUTING.md assets docs linux-kit ps5-app tools web-launcher; do
-  run cp -R "${ROOT_DIR}/${item}" "${OUT_DIR}/play-machine/"
+  run cp -R "${ROOT_DIR}/${item}" "${OUT_DIR}/ps-machine/"
 done
 
 if [[ -n "${IMAGE_PATH}" ]]; then
@@ -82,26 +82,26 @@ fi
 
 if [[ "$DRY_RUN" -eq 0 ]]; then
   cat > "${OUT_DIR}/README_FIRST.txt" <<'EOF'
-Play Machine (Beta) — All-in-One USB Kit (by @ThePajaXD)
+PS Machine (Beta) — All-in-One USB Kit (by @ThePajaXD)
 ===================================================================
 
 EN:
 1. Verify image/SHA256SUMS before flashing your USB/SSD.
 2. On PS5 (Y2JB PPSA01650): apply optional clean theme & title:
-     python3 play-machine/ps5-app/theme-y2jb.py apply --host <PS5_IP> --port 2121
-     python3 play-machine/ps5-app/theme-y2jb.py rename-db --host <PS5_IP> --port 2121
+     python3 ps-machine/ps5-app/theme-y2jb.py apply --host <PS5_IP> --port 2121
+     python3 ps-machine/ps5-app/theme-y2jb.py rename-db --host <PS5_IP> --port 2121
 3. On PS5 Linux (first boot):
-     sudo ./play-machine/linux-kit/install.sh --dry-run --all
-     sudo ./play-machine/linux-kit/install.sh --all
+     sudo ./ps-machine/linux-kit/install.sh --dry-run --all
+     sudo ./ps-machine/linux-kit/install.sh --all
 
 ES:
 1. Verifica image/SHA256SUMS antes de grabar tu USB/SSD.
 2. En PS5 (Y2JB PPSA01650): aplica el tema y nombre limpios (con respaldo):
-     python3 play-machine/ps5-app/theme-y2jb.py apply --host <IP_PS5> --port 2121
-     python3 play-machine/ps5-app/theme-y2jb.py rename-db --host <IP_PS5> --port 2121
+     python3 ps-machine/ps5-app/theme-y2jb.py apply --host <IP_PS5> --port 2121
+     python3 ps-machine/ps5-app/theme-y2jb.py rename-db --host <IP_PS5> --port 2121
 3. En PS5 Linux (primer arranque):
-     sudo ./play-machine/linux-kit/install.sh --dry-run --all
-     sudo ./play-machine/linux-kit/install.sh --all
+     sudo ./ps-machine/linux-kit/install.sh --dry-run --all
+     sudo ./ps-machine/linux-kit/install.sh --all
 EOF
 fi
 

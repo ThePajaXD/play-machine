@@ -1,10 +1,10 @@
-# Play Machine — Step-by-Step Guide (EN)
+# PS Machine — Step-by-Step Guide (EN)
 
 Tested on **PS5 FW `13.60`** running **CachyOS / SteamOS PS5** (`kernel-7.3.3-770c0a6`).
 
 ## 1. Web Launcher (`web-launcher/`)
 
-Play Machine provides its own minimal dark UI (`index.html`, `style.css`, `app.js`) without bundling third-party exploits or binaries.
+PS Machine provides its own minimal dark UI (`index.html`, `style.css`, `app.js`) without bundling third-party exploits or binaries.
 
 ```bash
 # Preview what will be fetched
@@ -17,7 +17,7 @@ Play Machine provides its own minimal dark UI (`index.html`, `style.css`, `app.j
 To wire your local loader build to the **Boot Linux** button, add `web-launcher/upstream/adapter.js` exposing:
 
 ```js
-window.PlayMachineAdapter = {
+window.PSMachineAdapter = {
   async boot({ onProgress }) {
     onProgress("Running upstream loader...", 85);
     // call your local upstream entrypoint here

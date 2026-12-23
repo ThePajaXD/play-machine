@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Play Machine — fast-transfer (MIT)
+"""PS Machine — fast-transfer (MIT)
 
 Direct Gigabit TCP file transfer (PC -> PS5) with exact byte-offset auto-resume.
 Designed to survive brief Ethernet link down/up flaps on the PS5 `mts` driver.
@@ -180,7 +180,7 @@ def run_client(host: str, port: int, src: Path, retries: int, retry_delay: float
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Play Machine Gigabit auto-resume file transfer")
+    parser = argparse.ArgumentParser(description="PS Machine Gigabit auto-resume file transfer")
     sub = parser.add_subparsers(dest="mode", required=True)
 
     srv = sub.add_parser("serve", help="Run receiver on PS5")

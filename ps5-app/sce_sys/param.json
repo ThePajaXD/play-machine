@@ -9,7 +9,7 @@
   "attribute3": 524352,
   "conceptId": "99100",
   "contentBadgeType": 1,
-  "contentId": "IV0000-PPSA99100_00-PLAYMACHINE00001",
+  "contentId": "IV0000-PPSA99100_00-PSMACHINE0000001",
   "contentVersion": "01.000.000",
   "downloadDataSize": 256,
   "gameIntent": {
@@ -22,13 +22,13 @@
   "localizedParameters": {
     "defaultLanguage": "en-US",
     "en-US": {
-      "titleName": "Play Machine"
+      "titleName": "PS Machine"
     },
     "es-419": {
-      "titleName": "Play Machine"
+      "titleName": "PS Machine"
     },
     "es-ES": {
-      "titleName": "Play Machine"
+      "titleName": "PS Machine"
     }
   },
   "masterVersion": "01.00",
