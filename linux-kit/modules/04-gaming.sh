@@ -26,6 +26,7 @@ ENABLE_RGB_8BIT=0
 ENABLE_HDMI_VRR=0
 ENABLE_STEAMOS_UI=0
 ENABLE_S3=0
+ENABLE_BOOT_SPLASH=0
 SHADER_BG_THREADS="${SHADER_BG_THREADS:-4}"
 SKIP_DECKY=0
 SKIP_PDC=0
@@ -43,6 +44,7 @@ while [[ $# -gt 0 ]]; do
     --enable-vrr) ENABLE_HDMI_VRR=1 ;;
     --steamos-ui) ENABLE_STEAMOS_UI=1 ;;
     --enable-s3) ENABLE_S3=1 ;;
+    --boot-splash) ENABLE_BOOT_SPLASH=1 ;;
     --shader-threads) shift; SHADER_BG_THREADS="${1:-4}" ;;
     --quantum) shift; PIPEWIRE_QUANTUM="${1:-256}" ;;
     --vram-hex) shift; VRAM_HEX="${1:-}" ;;
@@ -181,6 +183,28 @@ if [[ "${SKIP_LATENCY}" -eq 0 ]]; then
       pm_run sed -i 's|/usr/bin/steam -gamepadui$|/usr/bin/steam -gamepadui -steamos3 -steampal|' /usr/bin/gamescope-session-ps5
       pm_ok "Enabled SteamOS3 performance UI flags (-steamos3 -steampal)."
     fi
+  fi
+
+  # When --steamos-ui is enabled, match Desktop steam.desktop with -steamos3 (prevents Steam
+  # client re-updates on Gaming Mode <-> Desktop switch) and stub steamos-update (exit 7 = up to date).
+  if [[ "${ENABLE_STEAMOS_UI}" -eq 1 ]]; then
+    if [[ "${PM_DRY_RUN}" -eq 1 ]]; then
+      pm_log "[dry-run] Create ${STEAM_HOME}/.local/share/applications/steam.desktop with -steamos3"
+    elif [[ -f /usr/share/applications/steam.desktop ]]; then
+      mkdir -p "${STEAM_HOME}/.local/share/applications"
+      dst_desk="${STEAM_HOME}/.local/share/applications/steam.desktop"
+      pm_backup_file "${dst_desk}"
+      cp /usr/share/applications/steam.desktop "${dst_desk}"
+      sed -i -E '/-steamos3/!s#^(Exec=(/usr/bin/)?steam)( |$)#\1 -steamos3\3#' "${dst_desk}"
+      chown -R "${STEAM_USER}:${STEAM_USER}" "${STEAM_HOME}/.local/share/applications"
+      pm_ok "Synced desktop steam.desktop with -steamos3."
+    fi
+    for helper in steamos-update jupiter-biosupdate; do
+      pm_write_file "/usr/bin/steamos-polkit-helpers/${helper}" "#!/bin/sh
+# Play Machine (MIT): rolling-release distro managed via pacman/linux-kit; return 7 (up to date).
+exit 7
+" 0755
+    done
   fi
 
   # Upstream ps5-linux-image sRGB override: prevents BT2020_RGB black screens on PS5 DP->HDMI bridge
@@ -348,6 +372,128 @@ if ! ip link show wlp64s0f7 >/dev/null 2>&1; then
 fi
 exit 0
 " 0755
+fi
+
+# 9. Optional Play Machine Boot Splash & Steam Startup Movie (--boot-splash)
+if [[ "${ENABLE_BOOT_SPLASH}" -eq 1 ]]; then
+  TOOLS_DIR="${SCRIPT_DIR}/../tools"
+  if [[ "${PM_DRY_RUN}" -eq 1 ]]; then
+    pm_log "[dry-run] Install plymouth, populate /usr/share/plymouth/themes/play-machine/ (all two-step PNGs + 520x340 watermark.png)"
+    pm_log "[dry-run] Silence /boot/efi/cmdline.txt (remove console=tty0, add quiet splash loglevel=3 plymouth.ignore-serial-consoles)"
+    pm_log "[dry-run] Silence tty1 (~/.hushlogin, getty@tty1 --noissue + After=dp-link-lock.service) and wire plymouth quit --retain-splash"
+    pm_log "[dry-run] Generate deck_startup.webm + symlink steam_os_startup.webm in ${STEAM_HOME}/.local/share/Steam/config/uioverrides/movies/"
+  else
+    command -v plymouthd >/dev/null 2>&1 || pacman -S --needed --noconfirm plymouth
+    THEME_DIR="/usr/share/plymouth/themes/play-machine"
+    mkdir -p "${THEME_DIR}"
+    cp -a /usr/share/plymouth/themes/spinner/animation-*.png /usr/share/plymouth/themes/spinner/throbber-*.png "${THEME_DIR}/" 2>/dev/null || true
+    for req_png in lock.png bullet.png entry.png capslock.png keyboard.png keymap-render.png; do
+      if [[ -f "/usr/share/plymouth/themes/spinner/${req_png}" ]]; then
+        cp -a "/usr/share/plymouth/themes/spinner/${req_png}" "${THEME_DIR}/"
+      fi
+    done
+    if python3 -c "import PIL" 2>/dev/null && [[ -f "${TOOLS_DIR}/gen-plymouth-watermark.py" ]]; then
+      python3 "${TOOLS_DIR}/gen-plymouth-watermark.py" "${THEME_DIR}/watermark.png"
+    fi
+    pm_write_file "${THEME_DIR}/play-machine.plymouth" "[Plymouth Theme]
+Name=Play Machine
+Description=Minimalist dark console boot splash with Play Machine logo and spinner
+ModuleName=two-step
+
+[two-step]
+Font=Adwaita Sans 12
+TitleFont=Adwaita Sans Light 26
+MonospaceFont=Adwaita Mono 12
+ImageDir=/usr/share/plymouth/themes/play-machine
+DialogHorizontalAlignment=.5
+DialogVerticalAlignment=.382
+TitleHorizontalAlignment=.5
+TitleVerticalAlignment=.382
+HorizontalAlignment=.5
+VerticalAlignment=.68
+WatermarkHorizontalAlignment=.5
+WatermarkVerticalAlignment=.44
+Transition=none
+TransitionDuration=0.0
+BackgroundStartColor=0x0b0e14
+BackgroundEndColor=0x0b0e14
+ProgressBarBackgroundColor=0x262c38
+ProgressBarForegroundColor=0xf2f5fa
+MessageBelowAnimation=true
+UseFirmwareBackground=false
+
+[boot-up]
+UseEndAnimation=false
+UseFirmwareBackground=false
+
+[shutdown]
+UseEndAnimation=false
+UseFirmwareBackground=false
+
+[reboot]
+UseEndAnimation=false
+UseFirmwareBackground=false
+"
+    pm_write_file "/etc/plymouth/plymouthd.conf" "[Daemon]
+Theme=play-machine
+ShowDelay=0
+DeviceTimeout=15
+"
+    mkdir -p /etc/systemd/system/sysinit.target.wants
+    ln -sf /usr/lib/systemd/system/plymouth-start.service /etc/systemd/system/sysinit.target.wants/plymouth-start.service
+    systemctl mask plymouth-quit.service plymouth-quit-wait.service || true
+
+    # Silence tty1 & keep Plymouth visible until dp-link-lock finishes
+    touch "${STEAM_HOME}/.hushlogin"
+    chown "${STEAM_USER}:${STEAM_USER}" "${STEAM_HOME}/.hushlogin"
+    pm_write_file "/etc/systemd/system/getty@tty1.service.d/20-play-machine-quiet.conf" "[Unit]
+After=dp-link-lock.service
+
+[Service]
+ExecStart=
+ExecStart=-/sbin/agetty --autologin ${STEAM_USER} --noclear --noissue %I \$TERM
+"
+    if [[ -f /usr/bin/gamescope-session-ps5 ]] && ! grep -q 'plymouth quit' /usr/bin/gamescope-session-ps5; then
+      pm_backup_file /usr/bin/gamescope-session-ps5
+      python3 - <<'PY'
+p = "/usr/bin/gamescope-session-ps5"
+s = open(p, "r", encoding="utf-8").read()
+needle = "/usr/bin/gamescope \\"
+if needle in s:
+    s = s.replace(needle, "sudo -n /usr/bin/plymouth quit --retain-splash 2>/dev/null || true\n\n" + needle, 1)
+    open(p, "w", encoding="utf-8").write(s)
+PY
+      chmod 0755 /usr/bin/gamescope-session-ps5
+    fi
+
+    CMDLINE_FILE="${BOOT_EFI}/cmdline.txt"
+    if [[ -f "${CMDLINE_FILE}" ]]; then
+      pm_backup_file "${CMDLINE_FILE}"
+      cur_line="$(tr '\r\n' '  ' < "${CMDLINE_FILE}" | sed 's/  */ /g; s/^ //; s/ $//; s/ console=tty0//g; s/^console=tty0 //g')"
+      for opt in quiet splash loglevel=3 rd.udev.log_level=3 vt.global_cursor_default=0 plymouth.ignore-serial-consoles; do
+        case " ${cur_line} " in
+          *" ${opt} "*) ;;
+          *) cur_line="${cur_line} ${opt}" ;;
+        esac
+      done
+      printf '%s\n' "${cur_line}" > "${CMDLINE_FILE}.new"
+      sync
+      mv -f "${CMDLINE_FILE}.new" "${CMDLINE_FILE}"
+      sync
+    fi
+
+    if command -v ffmpeg >/dev/null 2>&1 && python3 -c "import PIL" 2>/dev/null && [[ -f "${TOOLS_DIR}/gen-startup-movie.py" ]]; then
+      MOVIES_DIR="${STEAM_HOME}/.local/share/Steam/config/uioverrides/movies"
+      mkdir -p "${MOVIES_DIR}"
+      python3 "${TOOLS_DIR}/gen-startup-movie.py" "${MOVIES_DIR}/deck_startup.webm"
+      ln -sf deck_startup.webm "${MOVIES_DIR}/steam_os_startup.webm"
+      chown -R "${STEAM_USER}:${STEAM_USER}" "${STEAM_HOME}/.local/share/Steam/config/uioverrides"
+    fi
+
+    systemctl daemon-reload
+    systemctl is-enabled ps5-kexec-load.service >/dev/null 2>&1 && systemctl restart ps5-kexec-load.service || true
+    pm_ok "Boot splash & Steam startup animation configured."
+  fi
 fi
 
 pm_ok "Gaming stack module complete."

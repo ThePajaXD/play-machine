@@ -4,7 +4,12 @@ All notable changes to **Play Machine** are documented here. The project remains
 
 ## `Unreleased (v0.4.1 Beta)` — 2026-12-23
 ### Added
-- **Cold-boot speedup (`linux-kit/modules/02-system.sh --fast-boot`):** validated on real PS5 (`kernel 11.14s → 4.80s`, `multi-user.target 23.32s → 10.22s`, Gamescope 1440p@120Hz `42.96s → 30.04s`, `0` failed units):
+- **Boot Splash & Steam Startup Screen (`linux-kit/modules/04-gaming.sh --boot-splash`):** validated on real PS5 (`kernel 2.37s`, `11.39s` total, `0` failed units):
+  - Plymouth `play-machine` theme with all required `two-step` PNG assets (avoiding silent `bgrt` fallback), supersampled `520×340` logo+wordmark (`linux-kit/tools/gen-plymouth-watermark.py`), and `UseFirmwareBackground=false`.
+  - Silent `tty1` (`~/.hushlogin`, `--noissue`, `After=dp-link-lock.service`), `plymouth quit --retain-splash` handoff to Gamescope, and silent `cmdline.txt` (`plymouth.ignore-serial-consoles`, no `console=tty0`).
+  - Native 60 FPS `1080p` VP9+Opus Steam startup movie generator (`linux-kit/tools/gen-startup-movie.py`) creating `deck_startup.webm` + `steam_os_startup.webm` symlink (`sessionPlayed=true`).
+- **Seamless Gaming Mode ↔ Desktop Steam sync (`04-gaming.sh --steamos-ui`):** adds user `~/.local/share/applications/steam.desktop` `-steamos3` override (avoids Steam re-updating on mode switch) and MIT `steamos-update` / `jupiter-biosupdate` stubs (`exit 7`) silencing Gaming Mode update errors on rolling-release CachyOS.
+- **Cold-boot speedup (`linux-kit/modules/02-system.sh --fast-boot`):** validated on real PS5 (`kernel 11.14s → 2.37s`, `multi-user.target 23.32s → 10.22s`, Gamescope 1440p@120Hz `42.96s → 30.04s`, `0` failed units):
   - Slim `autodetect` initrd (`53M → 12.1M`, dropping `603` unused GPU firmwares and `125` unneeded modules) with automatic `/boot/efi/backup-<kver>-full-initrd/` backup and `>2 MB` safety guard.
   - Non-blocking `Type=simple` overrides for `ps5-bt-quiet.service`, `bt-connectable.service`, and `ps5-auto-restore.service` (unblocks `getty@tty1.service` and `multi-user.target`).
   - Deferred `ps5-kexec-load.timer` (`OnBootSec=45s`) to eliminate USB SSD boot I/O contention.

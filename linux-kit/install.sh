@@ -28,7 +28,7 @@ Modules:
   network         MT7921 power save off, IPv4 preference, nm-online 6s cap, DNS/regdom
   system          fstrim.timer, governor, zram0, --swapfile/ananicy anti-OOM, IgnorePkg, udev
   dualsense       Auto-trust paired DualSense + 70-ps5-dualsense.rules
-  gaming          Decky v4.0.0, Panel de Control, GE-Proton11, ps5-display.lua, --enable-s3, --steamos-ui
+  gaming          Decky v4.0.0, Panel de Control, GE-Proton11, ps5-display.lua, --enable-s3, --steamos-ui, --boot-splash
   kernel-manager  Safe GitHub release kernel upgrade w/ SHA-256 & rollback
 EOF
 }
