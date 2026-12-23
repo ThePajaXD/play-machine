@@ -253,7 +253,12 @@ debug(\"Registered PS5 sRGB display override\")
     pm_ok "Set unShaderBackgroundProcessingThreads ${SHADER_BG_THREADS} in ${STEAM_DEV_CFG}"
   fi
 
+  PW_LEGACY="${STEAM_HOME}/.config/pipewire/pipewire.conf.d/99-play-machine-low-latency.conf"
   PW_CONF="${STEAM_HOME}/.config/pipewire/pipewire.conf.d/99-ps-machine-low-latency.conf"
+  if [[ -f "${PW_LEGACY}" && "${PW_LEGACY}" != "${PW_CONF}" ]]; then
+    pm_backup_file "${PW_LEGACY}"
+    pm_run mv -f "${PW_LEGACY}" "${PW_CONF}"
+  fi
   pm_write_file "${PW_CONF}" "context.properties = {
     default.clock.rate = 48000
     default.clock.allowed-rates = [ 44100 48000 ]
@@ -288,7 +293,7 @@ if [[ "${ENABLE_RGB_8BIT}" -eq 1 ]]; then
 # PS Machine: lock DP-1 to 8-bit RGB SDR (bpc=8) for HDMI 2.0 1440p@120Hz + FreeSync headroom.
 f=/sys/kernel/debug/dri/0/DP-1/max_bpc
 mountpoint -q /sys/kernel/debug || mount -t debugfs none /sys/kernel/debug
-for i in \$(seq 60); do [ -e \"\$f\" ] && break; sleep 0.5; done
+for i in \$(seq 300); do [ -e \"\$f\" ] && break; sleep 0.1; done
 [ -e \"\$f\" ] && echo 8 > \"\$f\" 2>/dev/null || true
 exit 0
 " 0755
@@ -491,7 +496,9 @@ PY
     fi
 
     systemctl daemon-reload
-    systemctl is-enabled ps5-kexec-load.service >/dev/null 2>&1 && systemctl restart ps5-kexec-load.service || true
+    if systemctl is-enabled ps5-kexec-load.service >/dev/null 2>&1 || systemctl is-enabled ps5-kexec-load.timer >/dev/null 2>&1; then
+      systemctl restart ps5-kexec-load.service || true
+    fi
     pm_ok "Boot splash & Steam startup animation configured."
   fi
 fi

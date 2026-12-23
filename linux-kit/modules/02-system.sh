@@ -75,9 +75,12 @@ if [[ -d /etc/ananicy.d || "${PM_DRY_RUN}" -eq 1 ]]; then
   fi
 fi
 
-# 3. CPU governor: performance (Zen 2 Oberon)
-GOV_SERVICE="/etc/systemd/system/ps5-cpu-performance.service"
-pm_write_file "${GOV_SERVICE}" "[Unit]
+# 3. CPU governor: performance (Zen 2 Oberon) — skip if distro ps5-performance.service already manages it
+if [[ -f /etc/systemd/system/ps5-performance.service ]] && systemctl is-enabled --quiet ps5-performance.service 2>/dev/null; then
+  pm_ok "ps5-performance.service already active/enabled; skipping duplicate ps5-cpu-performance.service"
+else
+  GOV_SERVICE="/etc/systemd/system/ps5-cpu-performance.service"
+  pm_write_file "${GOV_SERVICE}" "[Unit]
 Description=PS Machine — Set CPU scaling governor to performance
 After=multi-user.target
 
@@ -89,8 +92,9 @@ RemainAfterExit=yes
 [Install]
 WantedBy=multi-user.target
 "
-pm_run systemctl daemon-reload
-pm_run systemctl enable --now ps5-cpu-performance.service
+  pm_run systemctl daemon-reload
+  pm_run systemctl enable --now ps5-cpu-performance.service
+fi
 
 # 4. Stable sysctl defaults for gaming + zram
 SYSCTL_CONF="/etc/sysctl.d/90-ps-machine.conf"
@@ -121,8 +125,8 @@ if [[ -f "${PACMAN_CONF}" ]]; then
   fi
 fi
 
-# 6. Cap systemd journal size
-JOURNAL_CONF="/etc/systemd/journald.conf.d/90-ps-machine.conf"
+# 6. Cap systemd journal size (zz- prefix wins lexicographically over distro size.conf)
+JOURNAL_CONF="/etc/systemd/journald.conf.d/zz-ps-machine.conf"
 pm_write_file "${JOURNAL_CONF}" "[Journal]
 SystemMaxUse=100M
 "
@@ -170,6 +174,10 @@ RemainAfterExit=no
   fi
 
   if [[ -f /etc/systemd/system/ps5-kexec-load.service || "${PM_DRY_RUN}" -eq 1 ]]; then
+    if [[ -f /etc/systemd/system/ps5-kexec-load.service ]]; then
+      pm_run chown root:root /etc/systemd/system/ps5-kexec-load.service
+      pm_run chmod 0644 /etc/systemd/system/ps5-kexec-load.service
+    fi
     pm_run systemctl disable ps5-kexec-load.service || true
     pm_write_file "/etc/systemd/system/ps5-kexec-load.timer" "[Unit]
 Description=Defer PS5 kexec kernel preload until after Gaming Mode boot
