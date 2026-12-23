@@ -148,17 +148,23 @@ pacman -U --ask 4 --noconfirm "${PKG_PATH}"
 
 NEW_VER="$(ls -1t /usr/lib/modules | head -n 1)"
 [[ -n "${NEW_VER}" ]] || { pm_err "Could not detect installed kernel version in /usr/lib/modules"; exit 1; }
-mkinitcpio -k "${NEW_VER}" -g "/boot/initrd.img-${NEW_VER}"
-
-pm_log "Step 5/5: Atomically copying kernel & initrd to ${BOOT_EFI}..."
 VMLINUZ="/boot/vmlinuz-${NEW_VER}"
 [[ -f "${VMLINUZ}" ]] || VMLINUZ="$(ls -1t /boot/vmlinuz-* | head -n 1)"
-cp "${VMLINUZ}" "${BOOT_EFI}/bzImage.new"
-cp "/boot/initrd.img-${NEW_VER}" "${BOOT_EFI}/initrd.img.new"
-sync
-mv -f "${BOOT_EFI}/bzImage.new" "${BOOT_EFI}/bzImage"
-mv -f "${BOOT_EFI}/initrd.img.new" "${BOOT_EFI}/initrd.img"
-sync
+
+if [[ -f "${BOOT_EFI}/bzImage" && -f "${BOOT_EFI}/initrd.img" ]] && cmp -s "${VMLINUZ}" "${BOOT_EFI}/bzImage"; then
+  pm_ok "Step 5/5: Package post_install already deployed matching kernel & initrd to ${BOOT_EFI}; syncing."
+  sync
+else
+  mkinitcpio -k "${NEW_VER}" -g "/boot/initrd.img-${NEW_VER}"
+
+  pm_log "Step 5/5: Atomically copying kernel & initrd to ${BOOT_EFI}..."
+  cp "${VMLINUZ}" "${BOOT_EFI}/bzImage.new"
+  cp "/boot/initrd.img-${NEW_VER}" "${BOOT_EFI}/initrd.img.new"
+  sync
+  mv -f "${BOOT_EFI}/bzImage.new" "${BOOT_EFI}/bzImage"
+  mv -f "${BOOT_EFI}/initrd.img.new" "${BOOT_EFI}/initrd.img"
+  sync
+fi
 
 pm_ok "Installed ${NEW_VER} from ${rel_tag}. Backup saved at ${BACKUP_DIR}."
 pm_log "After reboot verify: uname -r | systemctl --failed | Wi-Fi MT7921 | PipeWire | HDMI 1440p120"

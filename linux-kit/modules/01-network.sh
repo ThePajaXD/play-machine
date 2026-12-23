@@ -8,12 +8,18 @@ source "${SCRIPT_DIR}/../lib/common.sh"
 
 NM_PROFILE="${NM_PROFILE:-}"
 DNS_SERVERS="${DNS_SERVERS:-1.1.1.1,8.8.8.8}"
+WAIT_ONLINE_CAP="${WAIT_ONLINE_CAP:-6}"
+SKIP_WAIT_ONLINE=0
+WIRELESS_REGDOM="${WIRELESS_REGDOM:-}"
 
 while [[ $# -gt 0 ]]; do
   case "$1" in
     --dry-run) PM_DRY_RUN=1 ;;
     --profile) shift; NM_PROFILE="${1:-}" ;;
     --dns) shift; DNS_SERVERS="${1:-1.1.1.1,8.8.8.8}" ;;
+    --wait-online-cap) shift; WAIT_ONLINE_CAP="${1:-6}" ;;
+    --skip-wait-online) SKIP_WAIT_ONLINE=1 ;;
+    --regdom) shift; WIRELESS_REGDOM="${1:-}" ;;
     *) pm_err "Unknown option: $1"; exit 1 ;;
   esac
   shift
@@ -48,9 +54,38 @@ else
   pm_log "Tip: pass --profile \"<SSID>\" to apply DNS (${DNS_SERVERS}) and disable IPv6 on a hotspot/Wi-Fi profile."
 fi
 
-# 4. Reload NetworkManager config safely
+# 4. Cap NetworkManager-wait-online (non-blocking) so Steam avoids 0.0.0.0 offline boot race
+if [[ "${SKIP_WAIT_ONLINE}" -eq 0 ]]; then
+  WAIT_DROPIN="/etc/systemd/system/NetworkManager-wait-online.service.d/10-ps5-fast-timeout.conf"
+  pm_write_file "${WAIT_DROPIN}" "[Service]
+ExecStart=
+ExecStart=-/usr/bin/nm-online -s -q -t ${WAIT_ONLINE_CAP}
+"
+  if command -v systemctl >/dev/null 2>&1 || [[ "${PM_DRY_RUN}" -eq 1 ]]; then
+    pm_run systemctl daemon-reload
+    pm_run systemctl enable NetworkManager-wait-online.service
+  fi
+fi
+
+# 5. Optional: set regulatory domain (fixes udev set-wireless-regdom exit code 1)
+if [[ -n "${WIRELESS_REGDOM}" ]]; then
+  REGDOM_FILE="/etc/conf.d/wireless-regdom"
+  if [[ "${PM_DRY_RUN}" -eq 1 ]]; then
+    pm_log "[dry-run] Set WIRELESS_REGDOM=\"${WIRELESS_REGDOM}\" in ${REGDOM_FILE}"
+  elif [[ -f "${REGDOM_FILE}" ]]; then
+    pm_backup_file "${REGDOM_FILE}"
+    if grep -Eq "^#?WIRELESS_REGDOM=\"${WIRELESS_REGDOM}\"" "${REGDOM_FILE}"; then
+      sed -i -E "s|^#?WIRELESS_REGDOM=\"${WIRELESS_REGDOM}\"|WIRELESS_REGDOM=\"${WIRELESS_REGDOM}\"|" "${REGDOM_FILE}"
+    else
+      printf 'WIRELESS_REGDOM="%s"\n' "${WIRELESS_REGDOM}" >> "${REGDOM_FILE}"
+    fi
+    pm_ok "Set WIRELESS_REGDOM=${WIRELESS_REGDOM} in ${REGDOM_FILE}"
+  fi
+fi
+
+# 6. Reload NetworkManager config safely
 if command -v nmcli >/dev/null 2>&1 || [[ "${PM_DRY_RUN}" -eq 1 ]]; then
   pm_run nmcli general reload
 fi
 
-pm_ok "Network module complete. (Note: if Steam starts offline showing 0.0.0.0:80, restart the steam client in Gaming Mode.)"
+pm_ok "Network module complete."

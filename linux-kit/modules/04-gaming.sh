@@ -24,6 +24,9 @@ VRAM_HEX="${VRAM_HEX:-}"
 BOOT_EFI="${BOOT_EFI:-/boot/efi}"
 ENABLE_RGB_8BIT=0
 ENABLE_HDMI_VRR=0
+ENABLE_STEAMOS_UI=0
+ENABLE_S3=0
+SHADER_BG_THREADS="${SHADER_BG_THREADS:-4}"
 SKIP_DECKY=0
 SKIP_PDC=0
 SKIP_PROTON=0
@@ -38,6 +41,9 @@ while [[ $# -gt 0 ]]; do
     --skip-latency) SKIP_LATENCY=1 ;;
     --rgb-8bit) ENABLE_RGB_8BIT=1 ;;
     --enable-vrr) ENABLE_HDMI_VRR=1 ;;
+    --steamos-ui) ENABLE_STEAMOS_UI=1 ;;
+    --enable-s3) ENABLE_S3=1 ;;
+    --shader-threads) shift; SHADER_BG_THREADS="${1:-4}" ;;
     --quantum) shift; PIPEWIRE_QUANTUM="${1:-256}" ;;
     --vram-hex) shift; VRAM_HEX="${1:-}" ;;
     --decky-version) shift; DECKY_VERSION="${1:-v4.0.0}" ;;
@@ -97,9 +103,17 @@ for a in data.get("assets", []):
     else
       tmp_zip="$(mktemp /tmp/pdc-XXXXXX.zip)"
       curl -fsSL "${pdc_url}" -o "${tmp_zip}"
-      pm_require_cmd unzip
       mkdir -p "${PLUGINS_DIR}"
-      unzip -oq "${tmp_zip}" -d "${PLUGINS_DIR}"
+      python3 - "${tmp_zip}" "${PLUGINS_DIR}" <<'PY'
+import os, sys, zipfile
+zpath, dest = sys.argv[1], sys.argv[2]
+with zipfile.ZipFile(zpath, "r") as zf:
+    for info in zf.infolist():
+        out = zf.extract(info, dest)
+        mode = info.external_attr >> 16
+        if mode:
+            os.chmod(out, mode & 0o7777)
+PY
       rm -f "${tmp_zip}"
       if [[ -d "${PLUGINS_DIR}/Panel de Control" ]]; then
         chown -R root:root "${PLUGINS_DIR}/Panel de Control"
@@ -149,7 +163,7 @@ for rel in json.load(sys.stdin):
   fi
 fi
 
-# 4. Low-latency Gamescope RT + PipeWire audio tuning (tested on CFI-1215A, freely customizable)
+# 4. Low-latency Gamescope RT + sRGB DRM guard + PipeWire audio + Steam shader cap
 if [[ "${SKIP_LATENCY}" -eq 0 ]]; then
   if [[ -x /usr/bin/gamescope ]] && command -v setcap >/dev/null 2>&1; then
     pm_run setcap "cap_sys_nice=eip" /usr/bin/gamescope
@@ -160,11 +174,59 @@ if [[ "${SKIP_LATENCY}" -eq 0 ]]; then
       pm_run sed -i 's|--backend drm \\|--backend drm \\\n    --rt \\|' /usr/bin/gamescope-session-ps5
       pm_ok "Enabled Gamescope --rt real-time scheduling."
     fi
-    if ! grep -q -- '-steamos3' /usr/bin/gamescope-session-ps5; then
+    # Note: -steamos3 triggers SteamOS atomupd checks that block OOBE on fresh CachyOS installs;
+    # keep it strictly opt-in via --steamos-ui (post-OOBE only).
+    if [[ "${ENABLE_STEAMOS_UI}" -eq 1 ]] && ! grep -q -- '-steamos3' /usr/bin/gamescope-session-ps5; then
       pm_backup_file /usr/bin/gamescope-session-ps5
       pm_run sed -i 's|/usr/bin/steam -gamepadui$|/usr/bin/steam -gamepadui -steamos3 -steampal|' /usr/bin/gamescope-session-ps5
       pm_ok "Enabled SteamOS3 performance UI flags (-steamos3 -steampal)."
     fi
+  fi
+
+  # Upstream ps5-linux-image sRGB override: prevents BT2020_RGB black screens on PS5 DP->HDMI bridge
+  GS_LUA="${STEAM_HOME}/.config/gamescope/scripts/ps5-display.lua"
+  pm_write_file "${GS_LUA}" "-- Force sRGB colorimetry so gamescope does not set BT2020_RGB on the DP
+-- connector. The PS5's internal DP->HDMI bridge cannot correctly translate
+-- BT2020 signalling to HDMI, causing a black screen.
+gamescope.config.known_displays.ps5_srgb_override = {
+    pretty_name = \"PS5 sRGB Override\",
+    hdr = {
+        supported = false,
+        force_enabled = false,
+        eotf = gamescope.eotf.gamma22,
+        max_content_light_level = 400,
+        max_frame_average_luminance = 400,
+        min_content_light_level = 0.5
+    },
+    colorimetry = {
+        r = { x = 0.640, y = 0.330 },
+        g = { x = 0.300, y = 0.600 },
+        b = { x = 0.150, y = 0.060 },
+        w = { x = 0.3127, y = 0.3290 }
+    },
+    matches = function(display)
+        debug(\"[ps5_srgb_override] Forcing sRGB for PS5 external display\")
+        return 100
+    end
+}
+debug(\"Registered PS5 sRGB display override\")
+"
+  if [[ "${PM_DRY_RUN}" -eq 0 && -d "${STEAM_HOME}/.config/gamescope" ]]; then
+    chown -R "${STEAM_USER}:${STEAM_USER}" "${STEAM_HOME}/.config/gamescope"
+  fi
+
+  # Cap Steam background shader pre-caching threads to prevent OOM spikes on 10.5 GiB RAM PS5
+  STEAM_DEV_CFG="${STEAM_HOME}/.local/share/Steam/steam_dev.cfg"
+  if [[ "${PM_DRY_RUN}" -eq 1 ]]; then
+    pm_log "[dry-run] Ensure unShaderBackgroundProcessingThreads ${SHADER_BG_THREADS} in ${STEAM_DEV_CFG}"
+  elif [[ -d "${STEAM_HOME}/.local/share/Steam" ]]; then
+    if [[ -f "${STEAM_DEV_CFG}" ]] && grep -q '^unShaderBackgroundProcessingThreads' "${STEAM_DEV_CFG}"; then
+      sed -i "s/^unShaderBackgroundProcessingThreads .*/unShaderBackgroundProcessingThreads ${SHADER_BG_THREADS}/" "${STEAM_DEV_CFG}"
+    else
+      printf 'unShaderBackgroundProcessingThreads %s\n' "${SHADER_BG_THREADS}" >> "${STEAM_DEV_CFG}"
+    fi
+    chown "${STEAM_USER}:${STEAM_USER}" "${STEAM_DEV_CFG}"
+    pm_ok "Set unShaderBackgroundProcessingThreads ${SHADER_BG_THREADS} in ${STEAM_DEV_CFG}"
   fi
 
   PW_CONF="${STEAM_HOME}/.config/pipewire/pipewire.conf.d/99-play-machine-low-latency.conf"
@@ -229,6 +291,63 @@ if [[ "${ENABLE_HDMI_VRR}" -eq 1 ]]; then
       pm_ok "Enabled hdmi.vrr=1 in ${CMDLINE_FILE} (applies on next reboot)."
     fi
   fi
+fi
+
+# 8. Optional S3 Rest Mode (requires kernel-7.3.3-770c0a6+ with PR #98/#99, FW 3.00-13.60)
+if [[ "${ENABLE_S3}" -eq 1 ]]; then
+  CMDLINE_FILE="${BOOT_EFI}/cmdline.txt"
+  if [[ "${PM_DRY_RUN}" -eq 1 ]]; then
+    pm_log "[dry-run] Append S3_RESUME_ENABLED=1 mem_sleep_default=deep to ${CMDLINE_FILE}"
+  elif [[ -f "${CMDLINE_FILE}" ]]; then
+    pm_backup_file "${CMDLINE_FILE}"
+    cur_line="$(tr '\r\n' '  ' < "${CMDLINE_FILE}" | sed 's/  */ /g; s/^ //; s/ $//')"
+    for opt in S3_RESUME_ENABLED=1 mem_sleep_default=deep; do
+      case " ${cur_line} " in
+        *" ${opt} "*) ;;
+        *) cur_line="${cur_line} ${opt}" ;;
+      esac
+    done
+    printf '%s\n' "${cur_line}" > "${CMDLINE_FILE}.new"
+    sync
+    mv -f "${CMDLINE_FILE}.new" "${CMDLINE_FILE}"
+    sync
+    pm_ok "Enabled S3_RESUME_ENABLED=1 mem_sleep_default=deep in ${CMDLINE_FILE}."
+  fi
+
+  pm_write_file "/etc/systemd/sleep.conf.d/99-ps5-no-sleep.conf" "[Sleep]
+AllowSuspend=yes
+AllowHibernation=no
+AllowSuspendThenHibernate=no
+AllowHybridSleep=no
+"
+  pm_write_file "/etc/systemd/logind.conf.d/99-ps5-power.conf" "[Login]
+HandlePowerKey=poweroff
+HandleSuspendKey=suspend
+HandleHibernateKey=ignore
+"
+  pm_write_file "/etc/systemd/system-sleep/98-ps5-dp-link-lock-resume.sh" "#!/usr/bin/env bash
+# Play Machine: re-apply 8-bit RGB SDR (max_bpc=8) after S3 resume.
+[ \"\${1:-}\" = \"post\" ] || exit 0
+if [ -x /usr/local/bin/dp-link-lock ]; then
+  /usr/local/bin/dp-link-lock >/dev/null 2>&1 || true
+fi
+exit 0
+" 0755
+  pm_write_file "/etc/systemd/system-sleep/99-ps5-mt7921-resume.sh" "#!/usr/bin/env bash
+# Play Machine: recover MT7921 Wi-Fi after S3 resume only if interface failed to return.
+set -u
+[ \"\${1:-}\" = \"post\" ] || exit 0
+sleep 2
+if ! ip link show wlp64s0f7 >/dev/null 2>&1; then
+  modprobe -r mt7921e 2>/dev/null || true
+  sleep 1
+  modprobe mt7921e 2>/dev/null || true
+  sleep 2
+  nmcli networking off 2>/dev/null || true
+  nmcli networking on 2>/dev/null || true
+fi
+exit 0
+" 0755
 fi
 
 pm_ok "Gaming stack module complete."
