@@ -1,0 +1,2 @@
+# Optimize USB SSD queue for low-latency game asset streaming over usb-storage
+ACTION=="add|change", SUBSYSTEM=="block", KERNEL=="sd[a-z]", ATTR{queue/rotational}=="0", ATTR{queue/scheduler}="mq-deadline", ATTR{queue/read_ahead_kb}="256"

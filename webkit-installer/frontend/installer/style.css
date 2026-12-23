@@ -1,0 +1,109 @@
+/* Play Machine Installer UI — flat dark theme optimized for PS5 WebKit memory headroom. */
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body {
+  height: 100%;
+  background: #0b0e14;
+  color: #f2f5fa;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+}
+body {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 28px;
+}
+.card {
+  width: 100%;
+  max-width: 780px;
+  background: #121722;
+  border: 1px solid #242c3c;
+  border-radius: 18px;
+  padding: 28px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+.header {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+.logo { width: 52px; height: 52px; flex: 0 0 auto; }
+h1 { font-size: 1.55rem; font-weight: 700; letter-spacing: -0.02em; }
+.subtitle { color: #8b96ab; font-size: 0.9rem; margin-top: 2px; }
+.badge {
+  margin-left: auto;
+  padding: 5px 12px;
+  border-radius: 999px;
+  border: 1px solid #242c3c;
+  background: #0b0e14;
+  color: #8b96ab;
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+.panel { display: flex; flex-direction: column; gap: 12px; }
+.status { font-size: 1.15rem; font-weight: 600; color: #f2f5fa; }
+.status.success { color: #4ade80; }
+.status.error { color: #f87171; }
+.detail { color: #8b96ab; font-size: 0.92rem; line-height: 1.4; }
+.progress {
+  width: 100%;
+  height: 8px;
+  border-radius: 999px;
+  background: #242c3c;
+  overflow: hidden;
+}
+.progress-bar {
+  width: 100%;
+  height: 100%;
+  background: #f2f5fa;
+  transform-origin: left center;
+  -webkit-transform-origin: left center;
+  transform: scaleX(0);
+  -webkit-transform: scaleX(0);
+}
+.progress.success .progress-bar { background: #4ade80; }
+.progress.error .progress-bar { background: #f87171; }
+.progress-meta {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.82rem;
+  color: #8b96ab;
+}
+.logs {
+  max-height: 220px;
+  overflow-y: auto;
+  background: #0b0e14;
+  border: 1px solid #242c3c;
+  border-radius: 10px;
+  padding: 12px;
+  font-family: ui-monospace, Menlo, monospace;
+  font-size: 0.78rem;
+  line-height: 1.45;
+  color: #cbd5e1;
+  white-space: pre-wrap;
+}
+.logs.error { border-color: #f87171; }
+.repair-box {
+  background: #1a1216;
+  border: 1px solid #7f1d1d;
+  border-radius: 12px;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.repair-warn { color: #fca5a5; font-size: 0.88rem; line-height: 1.45; }
+.repair-actions { display: flex; gap: 10px; }
+button {
+  font: inherit;
+  font-size: 0.9rem;
+  font-weight: 600;
+  padding: 10px 16px;
+  border-radius: 10px;
+  border: 1px solid #242c3c;
+  cursor: pointer;
+}
+.btn-danger { background: #991b1b; color: #ffffff; border-color: #ef4444; }
+.btn-secondary { background: #1e293b; color: #f2f5fa; }
+.footer { color: #64748b; font-size: 0.75rem; border-top: 1px solid #242c3c; padding-top: 12px; }

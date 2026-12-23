@@ -1,0 +1,17 @@
+{
+    "titleId": "PMCH00001",
+    "applicationCategoryType": 65536,
+    "deeplinkUri": "http://127.0.0.1:18183/app/index.html",
+    "localizedParameters": {
+        "defaultLanguage": "en-US",
+        "en-US": {
+            "titleName": "Play Machine"
+        },
+        "es-419": {
+            "titleName": "Play Machine"
+        },
+        "es-ES": {
+            "titleName": "Play Machine"
+        }
+    }
+}

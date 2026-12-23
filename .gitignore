@@ -1,0 +1,38 @@
+# Upstream exploits, payloads and binaries (fetched locally, never committed)
+web-launcher/upstream/
+*.bin
+*.elf
+*.payload
+*.pkg.tar
+*.pkg.tar.*
+bzImage
+initrd.img
+*.sig
+
+# Local build outputs, backups & logs
+dist/
+ps5-app/build/
+webkit-installer/build/
+webkit-installer/frontend/dist/
+webkit-installer/include/file_registry.h
+webkit-installer/include/file_registry.c
+webkit-installer/include/playmachine_version.h
+webkit-installer/assets/param.json
+webkit-installer/assets/icon.ico
+webkit-installer/frontend/installer/logo.svg
+webkit-installer/play-machine-webkit-host*.py
+webkit-installer/SHA256SUMS.txt
+*.bak
+*.log
+.env
+.env.*
+
+# OS & Python
+.DS_Store
+__pycache__/
+*.py[cod]
+.venv/
+
+# Editor
+.vscode/
+.idea/

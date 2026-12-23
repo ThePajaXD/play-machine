@@ -1,0 +1,12 @@
+Bluetooth
+Colores
+ControllerTools
+Decky-Framegen
+Panel de Control
+SDH-CssLoader
+VolumeMixer-decky
+decky-bluetooth-wake-control
+decky-lsfg-vk
+decky-steamgriddb
+decky-storage-cleaner
+protondb-decky

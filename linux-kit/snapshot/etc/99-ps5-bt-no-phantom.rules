@@ -1,0 +1,9 @@
+# PS5 internal BT (Marvell 1286:2059): keep btusb off interface 1.2 (phantom hci1)
+ACTION=="add", SUBSYSTEM=="usb", ATTRS{idVendor}=="1286", ATTRS{idProduct}=="2059", ATTR{bInterfaceNumber}=="02", ATTR{authorized}="0"
+
+# PS5 internal BT (MediaTek 0e8d:3603):
+# - Interface 02 (BT_ISO_If): causes command 0xfd98 tx timeout (-110) and 45s USB reset hang at boot
+# - Interfaces 03 & 04: register phantom second HCI controller (hci1) that poisons hci0
+ACTION=="add", SUBSYSTEM=="usb", ATTRS{idVendor}=="0e8d", ATTRS{idProduct}=="3603", ATTR{bInterfaceNumber}=="02", ATTR{authorized}="0"
+ACTION=="add", SUBSYSTEM=="usb", ATTRS{idVendor}=="0e8d", ATTRS{idProduct}=="3603", ATTR{bInterfaceNumber}=="03", ATTR{authorized}="0"
+ACTION=="add", SUBSYSTEM=="usb", ATTRS{idVendor}=="0e8d", ATTRS{idProduct}=="3603", ATTR{bInterfaceNumber}=="04", ATTR{authorized}="0"

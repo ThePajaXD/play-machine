@@ -1,0 +1,128 @@
+/* Play Machine Launcher UI — Big Picture flat dark theme, zero blur/shadows/gradients for PS5 WebKit memory headroom. */
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body {
+  height: 100%;
+  background: #0b0e14;
+  color: #f2f5fa;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  overflow: hidden;
+}
+#hud {
+  position: fixed;
+  top: 20px;
+  right: 28px;
+  display: flex;
+  gap: 10px;
+  z-index: 10;
+}
+#hud-fw, #hud-addr {
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1px solid #242c3c;
+  background: #121722;
+  color: #8b96ab;
+  font-size: 0.78rem;
+  font-weight: 600;
+}
+#loader {
+  height: 100%;
+  max-width: 980px;
+  margin: 0 auto;
+  padding: 28px 36px 52px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+#brandBar {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+#brandLogo { width: 44px; height: 44px; flex: 0 0 auto; }
+#brandTitle { font-size: 1.5rem; font-weight: 700; letter-spacing: -0.025em; }
+#brandSub { font-size: 0.84rem; color: #8b96ab; }
+#guardPanel {
+  display: none;
+  background: #1b1610;
+  border: 1px solid #d97706;
+  border-radius: 14px;
+  padding: 18px 20px;
+  gap: 12px;
+  flex-direction: column;
+}
+#guardPanel.visible { display: flex; }
+#guardTitle { color: #fbbf24; font-size: 1.05rem; font-weight: 700; }
+#guardText { color: #f2f5fa; font-size: 0.92rem; line-height: 1.45; }
+#guardActions { display: flex; align-items: center; gap: 12px; margin-top: 4px; }
+#forceBootBtn {
+  padding: 12px 22px;
+  border-radius: 10px;
+  border: 2px solid #f2f5fa;
+  background: #f2f5fa;
+  color: #0b0e14;
+  font: inherit;
+  font-size: 0.95rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+#forceBootBtn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+#forceBootHint { color: #8b96ab; font-size: 0.82rem; }
+#progressContainer {
+  background: #121722;
+  border: 1px solid #242c3c;
+  border-radius: 14px;
+  padding: 16px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+#progressTrack {
+  width: 100%;
+  height: 6px;
+  border-radius: 999px;
+  background: #242c3c;
+  overflow: hidden;
+}
+#progressBar {
+  width: 0%;
+  height: 100%;
+  background: #f2f5fa;
+}
+#progressContainer[data-state="done"] #progressBar { background: #4ade80; }
+#progressContainer[data-state="warn"] #progressBar { background: #fbbf24; }
+#progressContainer[data-state="error"] #progressBar { background: #f87171; }
+#progressLabel { font-size: 0.96rem; font-weight: 600; color: #f2f5fa; }
+#logWrapper {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  background: #121722;
+  border: 1px solid #242c3c;
+  border-radius: 14px;
+  padding: 14px 16px;
+  font-family: ui-monospace, Menlo, monospace;
+  font-size: 0.8rem;
+  line-height: 1.45;
+}
+.log-line { color: #cbd5e1; word-break: break-word; }
+.log-success { color: #4ade80; }
+.log-warn { color: #fbbf24; }
+.log-error, .log-minus { color: #f87171; }
+.log-setup, .log-star { color: #94a3b8; }
+#footer {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  padding: 10px 28px;
+  background: #0b0e14;
+  border-top: 1px solid #242c3c;
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 0.74rem;
+  color: #64748b;
+}

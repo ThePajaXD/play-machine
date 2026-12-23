@@ -1,0 +1,41 @@
+name: Validate Play Machine
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check bash syntax
+        run: |
+          for f in web-launcher/setup-upstream.sh ps5-app/pack-ftp.sh tools/usb-pack/pack-usb.sh linux-kit/install.sh linux-kit/lib/common.sh linux-kit/modules/*.sh tools/fast-transfer/fast-transfer.sh webkit-installer/tools/download_deps.sh; do
+            bash -n "$f"
+          done
+
+      - name: Check Python syntax, JSON & WebKit installer checks
+        run: |
+          python3 -m py_compile tools/fast-transfer/fast-transfer.py web-launcher/play-machine-host.py ps5-app/generate-assets.py ps5-app/theme-y2jb.py webkit-installer/tools/*.py
+          python3 -m json.tool ps5-app/sce_sys/param.json > /dev/null
+          python3 -m json.tool webkit-installer/assets/param.json.template > /dev/null
+          python3 webkit-installer/tools/test_build.py
+
+      - name: Run dry-run checks
+        run: |
+          ./web-launcher/setup-upstream.sh --dry-run
+          ./tools/usb-pack/pack-usb.sh --dry-run
+          ./linux-kit/install.sh --dry-run --all
+          ./linux-kit/modules/05-kernel-manager.sh --dry-run
+
+      - name: Build FTP staging bundle artifact
+        run: ./ps5-app/pack-ftp.sh
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: play-machine-ftp-bundle
+          path: dist/play-machine-ftp.zip

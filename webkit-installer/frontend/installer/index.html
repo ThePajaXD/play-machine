@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="es" manifest="/cache.appcache">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Play Machine Installer v[[VERSION_PLACEHOLDER]]</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body data-version="[[VERSION_PLACEHOLDER]]">
+  <main class="card">
+    <header class="header">
+      <svg class="logo" viewBox="0 0 1200 1200" aria-hidden="true">
+        <rect x="244" y="206" width="712" height="488" rx="94" fill="#f2f5fa"/>
+        <rect x="244" y="750" width="712" height="244" rx="75" fill="#f2f5fa"/>
+        <rect x="356" y="844" width="338" height="56" rx="28" fill="#0b0e14"/>
+        <circle cx="806" cy="871" r="37.5" fill="#0b0e14"/>
+      </svg>
+      <div>
+        <h1>Play Machine</h1>
+        <p class="subtitle">Instalador Offline · PMCH00001 · Puerto :18183</p>
+      </div>
+      <span class="badge">v[[VERSION_PLACEHOLDER]]</span>
+    </header>
+
+    <section class="panel">
+      <p id="status" class="status">Preparando caché offline de Play Machine…</p>
+      <p id="detail" class="detail">Aislado de WKAL00001 (:18181) y LITE00001 (:18182).</p>
+
+      <div id="progress" class="progress" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+        <div id="progressBar" class="progress-bar"></div>
+      </div>
+      <div class="progress-meta">
+        <span>AppCache :18183</span>
+        <span id="percent">0%</span>
+      </div>
+
+      <pre id="logContainer" class="logs" hidden></pre>
+
+      <div id="cacheCorruptOverlay" class="repair-box" hidden>
+        <p id="repairMessage" class="repair-warn">
+          Error al guardar el caché offline. Advertencia: limpiar los datos de WebKit borrará el caché offline de TODAS las apps WebKit (incluyendo WKAL00001 y LITE00001).
+        </p>
+        <div class="repair-actions">
+          <button type="button" id="repair" class="btn-danger" hidden>Limpiar WebKit (todas las apps)</button>
+          <button type="button" id="cancelRepair" class="btn-secondary">Cancelar</button>
+        </div>
+      </div>
+    </section>
+
+    <footer class="footer">
+      Play Machine v[[VERSION_PLACEHOLDER]] ([[BUILD_TIME_PLACEHOLDER]]) · Créditos: Edigax/PS5-LiteJB, itsPLK, ps5-linux, ps5-payload-dev
+    </footer>
+  </main>
+  <script src="/installer.js"></script>
+</body>
+</html>

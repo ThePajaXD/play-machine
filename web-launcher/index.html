@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#0b0e14">
+  <title>Play Machine — Launcher</title>
+  <link rel="icon" type="image/svg+xml" href="/assets/icon-dark.svg">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="stage" aria-live="polite">
+    <header class="topbar">
+      <div class="brand">
+        <svg class="brand-icon" viewBox="0 0 1200 1200" aria-hidden="true">
+          <defs>
+            <mask id="pm-logo-mask">
+              <rect width="1200" height="1200" fill="#ffffff"/>
+              <rect x="356" y="844" width="338" height="56" rx="28" fill="#000000"/>
+              <circle cx="806" cy="871" r="37.5" fill="#000000"/>
+            </mask>
+          </defs>
+          <g fill="currentColor" mask="url(#pm-logo-mask)">
+            <rect x="244" y="206" width="712" height="488" rx="94"/>
+            <rect x="244" y="750" width="712" height="244" rx="75"/>
+          </g>
+        </svg>
+        <span class="brand-name">Play Machine</span>
+      </div>
+      <div class="meta">
+        <span class="pill" id="fw-badge">FW 13.60</span>
+        <button type="button" class="lang-toggle" id="lang-btn" aria-label="Toggle language">ES</button>
+      </div>
+    </header>
+
+    <section class="hero">
+      <svg class="hero-icon" viewBox="0 0 1200 1200" aria-hidden="true">
+        <defs>
+          <mask id="pm-hero-mask">
+            <rect width="1200" height="1200" fill="#ffffff"/>
+            <rect x="356" y="844" width="338" height="56" rx="28" fill="#000000"/>
+            <circle cx="806" cy="871" r="37.5" fill="#000000"/>
+          </mask>
+        </defs>
+        <g fill="currentColor" mask="url(#pm-hero-mask)">
+          <rect x="244" y="206" width="712" height="488" rx="94"/>
+          <rect x="244" y="750" width="712" height="244" rx="75"/>
+        </g>
+      </svg>
+
+      <h1 class="title">Play Machine</h1>
+      <p class="subtitle" data-i18n="subtitle">PS5 Linux boot interface · CachyOS / SteamOS</p>
+
+      <button type="button" class="launch-btn" id="launch-btn" autofocus>
+        <span class="launch-dot" id="launch-dot" aria-hidden="true"></span>
+        <span id="launch-label" data-i18n="launch">Boot Linux</span>
+      </button>
+    </section>
+
+    <footer class="statusbar" role="status">
+      <div class="status-track">
+        <div class="status-bar" id="status-bar"></div>
+      </div>
+      <div class="status-row">
+        <span id="status-text" data-i18n="ready">Ready — upstream loader check pending</span>
+        <span class="status-hint" id="upstream-state">upstream: --</span>
+      </div>
+      <p class="credits" data-i18n="credits">
+        UI &amp; scripts: MIT · Upstream loaders credited separately (Edigax/PS5-LiteJB, ps5-linux-loader)
+      </p>
+    </footer>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>
