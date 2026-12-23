@@ -93,9 +93,8 @@ Requires=bluetooth.service
 PartOf=bluetooth.service
 
 [Service]
-Type=oneshot
+Type=simple
 ExecStart=/bin/bash -c \"for i in {1..100}; do if bluetoothctl show 2>/dev/null | grep -q 'Powered: yes'; then btmgmt --index 0 connectable on && btmgmt --index 0 bondable on && exit 0; fi; sleep 0.2; done; exit 1\"
-RemainAfterExit=yes
 
 [Install]
 WantedBy=bluetooth.target multi-user.target

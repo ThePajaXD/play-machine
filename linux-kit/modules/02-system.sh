@@ -9,11 +9,14 @@ source "${SCRIPT_DIR}/../lib/common.sh"
 STEAM_USER="${STEAM_USER:-steam}"
 STEAM_HOME="/home/${STEAM_USER}"
 SWAPFILE_SIZE="${SWAPFILE_SIZE:-}"
+FAST_BOOT=0
+BOOT_EFI="${BOOT_EFI:-/boot/efi}"
 
 while [[ $# -gt 0 ]]; do
   case "$1" in
     --dry-run) PM_DRY_RUN=1 ;;
     --swapfile) shift; SWAPFILE_SIZE="${1:-8G}" ;;
+    --fast-boot) FAST_BOOT=1 ;;
     --user) shift; STEAM_USER="${1:-steam}"; STEAM_HOME="/home/${STEAM_USER}" ;;
     *) pm_err "Unknown option: $1"; exit 1 ;;
   esac
@@ -124,14 +127,18 @@ pm_write_file "${JOURNAL_CONF}" "[Journal]
 SystemMaxUse=100M
 "
 
-# 7. Optimize external USB SSD queue (run rotational=0 before read_ahead_kb=256)
-if [[ -f /etc/udev/rules.d/60-ssd-rotational.rules ]]; then
-  pm_backup_file /etc/udev/rules.d/60-ssd-rotational.rules
-  pm_run mv /etc/udev/rules.d/60-ssd-rotational.rules /etc/udev/rules.d/59-ssd-rotational.rules
+# 7. Optimize external USB SSD queue (priority 65 runs after 60-persistent-storage.rules)
+if [[ "${PM_DRY_RUN}" -eq 0 ]]; then
+  for legacy in /etc/udev/rules.d/59-ssd-rotational.rules /etc/udev/rules.d/60-ssd-rotational.rules /etc/udev/rules.d/60-ps5-storage.rules; do
+    if [[ -f "${legacy}" ]]; then
+      mkdir -p /etc/udev/rules.d.bak
+      mv "${legacy}" "/etc/udev/rules.d.bak/$(basename "${legacy}")"
+    fi
+  done
 fi
-STORAGE_RULE="/etc/udev/rules.d/60-ps5-storage.rules"
-pm_write_file "${STORAGE_RULE}" "# Optimize USB SSD queue for low-latency game asset streaming over usb-storage
-ACTION==\"add|change\", SUBSYSTEM==\"block\", KERNEL==\"sd[a-z]\", ENV{ID_BUS}==\"usb\", ATTR{queue/scheduler}=\"mq-deadline\", ATTR{queue/read_ahead_kb}=\"256\"
+STORAGE_RULE="/etc/udev/rules.d/65-ps5-storage.rules"
+pm_write_file "${STORAGE_RULE}" "# Play Machine: run after 60-persistent-storage.rules so ID_MODEL and parent USB subsystem are available
+ACTION==\"add|change\", SUBSYSTEM==\"block\", KERNEL==\"sd[a-z]\", SUBSYSTEMS==\"usb\", ATTR{queue/rotational}=\"0\", ATTR{queue/scheduler}=\"mq-deadline\", ATTR{queue/read_ahead_kb}=\"256\"
 ACTION==\"add|change\", SUBSYSTEM==\"block\", KERNEL==\"sd[a-z]\", ATTR{queue/rotational}==\"0\", ATTR{queue/scheduler}=\"mq-deadline\", ATTR{queue/read_ahead_kb}=\"256\"
 "
 
@@ -142,6 +149,67 @@ ConditionEnvironment=DISPLAY
 "
 if [[ "${PM_DRY_RUN}" -eq 0 && -d "${STEAM_HOME}/.config/systemd" ]]; then
   chown -R "${STEAM_USER}:${STEAM_USER}" "${STEAM_HOME}/.config/systemd"
+fi
+
+# 9. Optional cold-boot speedup (--fast-boot): slim autodetect initrd (~53M -> ~12M),
+#    non-blocking BT/restore services, and deferred 45s ps5-kexec-load timer.
+if [[ "${FAST_BOOT}" -eq 1 ]]; then
+  for svc in ps5-bt-quiet.service bt-connectable.service; do
+    if [[ -f "/etc/systemd/system/${svc}" || "${PM_DRY_RUN}" -eq 1 ]]; then
+      pm_write_file "/etc/systemd/system/${svc}.d/10-nonblocking.conf" "[Service]
+Type=simple
+RemainAfterExit=no
+"
+    fi
+  done
+
+  if [[ -f /etc/systemd/system/ps5-auto-restore.service ]]; then
+    pm_backup_file /etc/systemd/system/ps5-auto-restore.service
+    pm_run sed -i 's/^Before=getty@tty1\.service multi-user\.target/Before=multi-user.target/' /etc/systemd/system/ps5-auto-restore.service
+    pm_run sed -i 's/^Type=oneshot/Type=simple/' /etc/systemd/system/ps5-auto-restore.service
+  fi
+
+  if [[ -f /etc/systemd/system/ps5-kexec-load.service || "${PM_DRY_RUN}" -eq 1 ]]; then
+    pm_run systemctl disable ps5-kexec-load.service || true
+    pm_write_file "/etc/systemd/system/ps5-kexec-load.timer" "[Unit]
+Description=Defer PS5 kexec kernel preload until after Gaming Mode boot
+
+[Timer]
+OnBootSec=45s
+Unit=ps5-kexec-load.service
+
+[Install]
+WantedBy=timers.target
+"
+    pm_run systemctl daemon-reload
+    pm_run systemctl enable --now ps5-kexec-load.timer
+  fi
+
+  if [[ "${PM_DRY_RUN}" -eq 1 ]]; then
+    pm_log "[dry-run] Backup ${BOOT_EFI}/{bzImage,initrd.img,cmdline.txt} -> ${BOOT_EFI}/backup-<kver>-full-initrd/"
+    pm_log "[dry-run] Enable autodetect (MODULES=(), HOOKS=(base udev autodetect modconf block filesystems fsck)) and rebuild ${BOOT_EFI}/initrd.img"
+  elif [[ -f /etc/mkinitcpio.conf && -f "${BOOT_EFI}/initrd.img" ]]; then
+    kver="$(uname -r)"
+    bdir="${BOOT_EFI}/backup-${kver}-full-initrd"
+    mkdir -p "${bdir}"
+    if [[ ! -f "${bdir}/initrd.img" ]]; then
+      cp -a "${BOOT_EFI}/bzImage" "${BOOT_EFI}/initrd.img" "${BOOT_EFI}/cmdline.txt" "${bdir}/" 2>/dev/null || true
+    fi
+    pm_backup_file /etc/mkinitcpio.conf
+    sed -i 's/^MODULES=.*/MODULES=()/' /etc/mkinitcpio.conf
+    sed -i 's/^HOOKS=.*/HOOKS=(base udev autodetect modconf block filesystems fsck)/' /etc/mkinitcpio.conf
+    mkinitcpio -k "${kver}" -g "/boot/initrd.img-${kver}"
+    new_size="$(stat -c '%s' "/boot/initrd.img-${kver}")"
+    if [[ "${new_size}" -lt 2000000 ]]; then
+      pm_err "Generated initrd unexpectedly small (${new_size} bytes); keeping existing ${BOOT_EFI}/initrd.img"
+      exit 1
+    fi
+    cp "/boot/initrd.img-${kver}" "${BOOT_EFI}/initrd.img.new"
+    sync
+    mv -f "${BOOT_EFI}/initrd.img.new" "${BOOT_EFI}/initrd.img"
+    sync
+    pm_ok "Fast-boot initrd deployed (${new_size} bytes; backup in ${bdir})."
+  fi
 fi
 
 pm_ok "System module complete."

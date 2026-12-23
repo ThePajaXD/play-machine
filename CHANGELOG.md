@@ -2,6 +2,17 @@
 
 All notable changes to **Play Machine** are documented here. The project remains in **Beta** until `v1.0.0` stable.
 
+## `Unreleased (v0.4.1 Beta)` — 2026-12-23
+### Added
+- **Cold-boot speedup (`linux-kit/modules/02-system.sh --fast-boot`):** validated on real PS5 (`kernel 11.14s → 4.80s`, `multi-user.target 23.32s → 10.22s`, Gamescope 1440p@120Hz `42.96s → 30.04s`, `0` failed units):
+  - Slim `autodetect` initrd (`53M → 12.1M`, dropping `603` unused GPU firmwares and `125` unneeded modules) with automatic `/boot/efi/backup-<kver>-full-initrd/` backup and `>2 MB` safety guard.
+  - Non-blocking `Type=simple` overrides for `ps5-bt-quiet.service`, `bt-connectable.service`, and `ps5-auto-restore.service` (unblocks `getty@tty1.service` and `multi-user.target`).
+  - Deferred `ps5-kexec-load.timer` (`OnBootSec=45s`) to eliminate USB SSD boot I/O contention.
+
+### Fixed
+- **USB SSD udev rule priority (`02-system.sh`):** moved storage tuning to `/etc/udev/rules.d/65-ps5-storage.rules` (after `60-persistent-storage.rules`, matching `SUBSYSTEMS=="usb"`) so `rotational=0`, `mq-deadline`, and `read_ahead_kb=256` persist reliably across cold boots even on USB-SATA bridges reporting `ID_BUS=ata`.
+- **Non-blocking `bt-connectable.service` (`03-dualsense.sh`):** switched from `Type=oneshot` to `Type=simple` by default so Bluetooth polling never delays `multi-user.target`.
+
 ## `v0.4.0 (Beta)` — 2026-12-23
 ### Added
 - **S3 Rest Mode (`linux-kit/modules/04-gaming.sh --enable-s3`):** opt-in S3 configuration validated on `kernel-7.3.3-770c0a6` (upstream PR `#98` USB-C VBUS post-S3 + PR `#99` S3 wake for FW `3.00–13.60`), including `S3_RESUME_ENABLED=1 mem_sleep_default=deep`, `AllowSuspend=yes`, `HandleSuspendKey=suspend`, and post-resume hooks (`98-ps5-dp-link-lock-resume.sh` and `99-ps5-mt7921-resume.sh`).
