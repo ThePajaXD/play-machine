@@ -173,24 +173,56 @@ RemainAfterExit=no
     pm_run sed -i 's/^Type=oneshot/Type=simple/' /etc/systemd/system/ps5-auto-restore.service
   fi
 
-  if [[ -f /etc/systemd/system/ps5-kexec-load.service || "${PM_DRY_RUN}" -eq 1 ]]; then
-    if [[ -f /etc/systemd/system/ps5-kexec-load.service ]]; then
-      pm_run chown root:root /etc/systemd/system/ps5-kexec-load.service
-      pm_run chmod 0644 /etc/systemd/system/ps5-kexec-load.service
-    fi
-    pm_run systemctl disable ps5-kexec-load.service || true
-    pm_write_file "/etc/systemd/system/ps5-kexec-load.timer" "[Unit]
-Description=Defer PS5 kexec kernel preload until after Gaming Mode boot
+  if [[ -f /etc/systemd/system/systemd-reboot.service.d/kexec.conf ]]; then
+    pm_run chown root:root /etc/systemd/system/systemd-reboot.service.d/kexec.conf
+    pm_run chmod 0644 /etc/systemd/system/systemd-reboot.service.d/kexec.conf
+  fi
 
-[Timer]
-OnBootSec=45s
-Unit=ps5-kexec-load.service
+  if [[ -f /etc/systemd/system/ps5-kexec-load.service || "${PM_DRY_RUN}" -eq 1 ]]; then
+    # Disable any legacy deferred timer (which caused reboots <45s to fall back to Orbis)
+    if [[ "${PM_DRY_RUN}" -eq 1 ]] || systemctl is-enabled --quiet ps5-kexec-load.timer 2>/dev/null; then
+      pm_run systemctl disable --now ps5-kexec-load.timer || true
+    fi
+    pm_write_file "/etc/systemd/system/ps5-kexec-load.service" "[Unit]
+Description=Preload PS5 Linux kernel for kexec reboot (non-blocking)
+After=local-fs.target
+
+[Service]
+Type=simple
+ExecStart=/bin/sh -c 'if [ -f /boot/efi/bzImage ] && [ -f /boot/efi/initrd.img ] && [ -f /boot/efi/cmdline.txt ]; then /usr/bin/kexec -l /boot/efi/bzImage --initrd=/boot/efi/initrd.img --command-line=\"\$(cat /boot/efi/cmdline.txt)\"; fi'
 
 [Install]
-WantedBy=timers.target
+WantedBy=multi-user.target
+"
+    pm_write_file "/etc/systemd/system/ps5-kexec-ensure.service" "[Unit]
+Description=Ensure PS5 kexec kernel is loaded before reboot (prevents Orbis fallback)
+DefaultDependencies=no
+Before=shutdown.target umount.target reboot.target
+After=local-fs.target
+
+[Service]
+Type=oneshot
+ExecStart=/bin/sh -c 'if [ \"\$(cat /sys/kernel/kexec_loaded 2>/dev/null || echo 0)\" != \"1\" ] && [ -f /boot/efi/bzImage ] && [ -f /boot/efi/initrd.img ] && [ -f /boot/efi/cmdline.txt ]; then /usr/bin/kexec -l /boot/efi/bzImage --initrd=/boot/efi/initrd.img --command-line=\"\$(cat /boot/efi/cmdline.txt)\"; fi'
+
+[Install]
+WantedBy=reboot.target
 "
     pm_run systemctl daemon-reload
-    pm_run systemctl enable --now ps5-kexec-load.timer
+    pm_run systemctl enable ps5-kexec-load.service ps5-kexec-ensure.service
+  fi
+
+  # Reclaim ~1.1-1.5 GiB of GPU/TTM-usable RAM otherwise held by KHO scratch CMA (ps5-linux-patches#91)
+  CMDLINE_FILE="${BOOT_EFI}/cmdline.txt"
+  if [[ "${PM_DRY_RUN}" -eq 1 ]]; then
+    pm_log "[dry-run] Ensure kho=off in ${CMDLINE_FILE} to reclaim KHO scratch RAM for GPU/TTM"
+  elif [[ -f "${CMDLINE_FILE}" ]] && ! grep -qw 'kho=off' "${CMDLINE_FILE}"; then
+    pm_backup_file "${CMDLINE_FILE}"
+    cur_line="$(tr '\r\n' '  ' < "${CMDLINE_FILE}" | sed 's/  */ /g; s/^ //; s/ $//')"
+    printf '%s kho=off\n' "${cur_line}" > "${CMDLINE_FILE}.new"
+    sync
+    mv -f "${CMDLINE_FILE}.new" "${CMDLINE_FILE}"
+    sync
+    pm_ok "Added kho=off to ${CMDLINE_FILE} (reclaims ~1.1-1.5 GiB GPU-usable RAM on next boot)."
   fi
 
   if [[ "${PM_DRY_RUN}" -eq 1 ]]; then

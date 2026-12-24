@@ -199,12 +199,14 @@ if [[ "${SKIP_LATENCY}" -eq 0 ]]; then
       chown -R "${STEAM_USER}:${STEAM_USER}" "${STEAM_HOME}/.local/share/applications"
       pm_ok "Synced desktop steam.desktop with -steamos3."
     fi
-    for helper in steamos-update jupiter-biosupdate; do
-      pm_write_file "/usr/bin/steamos-polkit-helpers/${helper}" "#!/bin/sh
+    pm_write_file "/usr/bin/steamos-polkit-helpers/steamos-update" "#!/bin/sh
 # PS Machine (MIT): rolling-release distro managed via pacman/linux-kit; return 7 (up to date).
 exit 7
 " 0755
-    done
+    pm_write_file "/usr/bin/steamos-polkit-helpers/jupiter-biosupdate" "#!/bin/sh
+# PS Machine (MIT): PS5 has no Steam Deck BIOS updater; exit 0 reports no BIOS update needed.
+exit 0
+" 0755
   fi
 
   # Upstream ps5-linux-image sRGB override: prevents BT2020_RGB black screens on PS5 DP->HDMI bridge
