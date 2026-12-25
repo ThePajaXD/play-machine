@@ -18,8 +18,8 @@ Aplicación WebKit 100% offline en fase **Beta** para PS5 (FW 3.00–13.60) dedi
 - Si al abrir `PS Machine` detecta `127.0.0.1:9021` activo o `uid == 0`, detiene el arranque automáticamente con aviso claro para reiniciar la PS5 en frío y evitar conflictos con `kstuff`.
 
 ## Artefactos Generados en CI (`.github/workflows/build-webkit-installer.yml`)
-1. `PSMachine_WebKit_v1.0.0.elf` — instalador nativo 1-clic (Payload Manager / `elfldr`).
-2. `ps-machine-webkit-host_v1.0.0.py` — host local DNS + HTTP para PC/Mac (Ajustes → Guía del usuario).
+1. `PSMachine_WebKit_v1.1.1.elf` — instalador nativo 1-clic (Payload Manager / `elfldr`).
+2. `ps-machine-webkit-host_v1.1.1.py` — host local DNS + HTTP para PC/Mac (Ajustes → Guía del usuario).
 3. `SHA256SUMS.txt` — sumas SHA-256 de todos los binarios generados.
 
 ## Créditos y Licencias

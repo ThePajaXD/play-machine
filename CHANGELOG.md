@@ -2,6 +2,17 @@
 
 All notable changes to **PS Machine** are documented here. The project remains in **Beta** until `v1.0.0` stable.
 
+## `v0.5.2 (Beta)` — 2026-12-25
+### Fixed
+- **Zero `kexec` fallback to Orbis (`02-system.sh`, `04-gaming.sh`, `05-kernel-manager.sh`):** replaced the 45s deferred `ps5-kexec-load.timer` with non-blocking parallel `ps5-kexec-load.service` (`Type=simple`) plus `ps5-kexec-ensure.service` in `reboot.target`, hardened `0644 root:root` permissions on `kexec.conf`, and automatically refreshed preloaded `kexec` after kernel upgrades/rollbacks or `cmdline.txt` edits (`05-kernel-manager.sh`, `02-system.sh`, `04-gaming.sh`).
+- **Reclaim ~1.1–1.5 GiB GPU-usable RAM (`02-system.sh --fast-boot`):** adds `kho=off` to `/boot/efi/cmdline.txt` (upstream `ps5-linux-patches#91`), freeing KHO scratch CMA for `amdgpu`/TTM buffers.
+- **Steam BIOS update prompt & journald cap (`02-system.sh`, `04-gaming.sh`):** `jupiter-biosupdate` stub now returns `exit 0` (eliminating false BIOS update notices in Steam), journald cap moved to `zz-ps-machine.conf` (wins over distro `size.conf`), `dp-link-lock` polls every `0.1s` (`seq 300`), and legacy PipeWire config migrates cleanly.
+- **Docs & snapshot sync:** renamed snapshot rule to `65-ps5-storage.rules` and updated `webkit-installer/README.md` artifact names to `v1.1.1`.
+
+## `v0.5.1 (Beta)` — 2026-12-23
+### Changed
+- **Minimal Console Boot UI (`WebKit v1.1.1`, `PMCH00001` `:18183`):** flat `#0b0e14` boot screen with centered `184×184` PS Machine SVG logo, `PS MACHINE` wordmark, and `340×6px` progress slider (diagnostics/guard appear only on warning or error).
+
 ## `v0.5.0 (Beta)` — 2026-12-23
 ### Changed
 - **Project rebrand → `PS Machine` (`ThePajaXD/ps-machine`):** renamed repository, documentation, `linux-kit/` paths, splash/startup generators (`P S   M A C H I N E`), and WebKit installer (`v1.1.0`: `PSMachine_WebKit_v1.1.0.elf`, `ps-machine-webkit-host_v1.1.0.py`, `titleName: "PS Machine"`).

@@ -156,7 +156,7 @@ if [[ "${PM_DRY_RUN}" -eq 0 && -d "${STEAM_HOME}/.config/systemd" ]]; then
 fi
 
 # 9. Optional cold-boot speedup (--fast-boot): slim autodetect initrd (~53M -> ~12M),
-#    non-blocking BT/restore services, and deferred 45s ps5-kexec-load timer.
+#    non-blocking BT/restore services, parallel kexec preload + reboot.target guard, and kho=off.
 if [[ "${FAST_BOOT}" -eq 1 ]]; then
   for svc in ps5-bt-quiet.service bt-connectable.service; do
     if [[ -f "/etc/systemd/system/${svc}" || "${PM_DRY_RUN}" -eq 1 ]]; then
@@ -249,6 +249,11 @@ WantedBy=reboot.target
     mv -f "${BOOT_EFI}/initrd.img.new" "${BOOT_EFI}/initrd.img"
     sync
     pm_ok "Fast-boot initrd deployed (${new_size} bytes; backup in ${bdir})."
+  fi
+
+  if [[ "${PM_DRY_RUN}" -eq 0 ]] && systemctl is-enabled ps5-kexec-load.service >/dev/null 2>&1; then
+    systemctl restart ps5-kexec-load.service || true
+    pm_ok "Refreshed preloaded kexec kernel with updated initrd/cmdline."
   fi
 fi
 

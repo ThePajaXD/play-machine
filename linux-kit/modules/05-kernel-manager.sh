@@ -64,6 +64,9 @@ if [[ "${ACTION}" == "rollback" ]]; then
   pm_run cp -a "${bdir}/initrd.img" "${BOOT_EFI}/initrd.img"
   [[ -f "${bdir}/cmdline.txt" ]] && pm_run cp -a "${bdir}/cmdline.txt" "${BOOT_EFI}/cmdline.txt"
   pm_run sync
+  if [[ "${PM_DRY_RUN}" -eq 0 ]] && systemctl is-enabled ps5-kexec-load.service >/dev/null 2>&1; then
+    systemctl restart ps5-kexec-load.service || true
+  fi
   pm_ok "Rollback restored from ${bdir}. Reinstall matching pacman package if modules differ, then reboot."
   exit 0
 fi
@@ -164,6 +167,11 @@ else
   mv -f "${BOOT_EFI}/bzImage.new" "${BOOT_EFI}/bzImage"
   mv -f "${BOOT_EFI}/initrd.img.new" "${BOOT_EFI}/initrd.img"
   sync
+fi
+
+if systemctl is-enabled ps5-kexec-load.service >/dev/null 2>&1; then
+  systemctl restart ps5-kexec-load.service || true
+  pm_ok "Refreshed preloaded kexec kernel with ${NEW_VER}."
 fi
 
 pm_ok "Installed ${NEW_VER} from ${rel_tag}. Backup saved at ${BACKUP_DIR}."

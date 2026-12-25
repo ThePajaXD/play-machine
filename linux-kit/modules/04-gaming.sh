@@ -319,6 +319,9 @@ if [[ "${ENABLE_HDMI_VRR}" -eq 1 ]]; then
       sync
       mv -f "${CMDLINE_FILE}.new" "${CMDLINE_FILE}"
       sync
+      if systemctl is-enabled ps5-kexec-load.service >/dev/null 2>&1; then
+        systemctl restart ps5-kexec-load.service || true
+      fi
       pm_ok "Enabled hdmi.vrr=1 in ${CMDLINE_FILE} (applies on next reboot)."
     fi
   fi
@@ -342,6 +345,9 @@ if [[ "${ENABLE_S3}" -eq 1 ]]; then
     sync
     mv -f "${CMDLINE_FILE}.new" "${CMDLINE_FILE}"
     sync
+    if systemctl is-enabled ps5-kexec-load.service >/dev/null 2>&1; then
+      systemctl restart ps5-kexec-load.service || true
+    fi
     pm_ok "Enabled S3_RESUME_ENABLED=1 mem_sleep_default=deep in ${CMDLINE_FILE}."
   fi
 
