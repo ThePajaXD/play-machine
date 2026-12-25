@@ -5,7 +5,7 @@
 <h1 align="center">PS Machine <sup>Beta</sup></h1>
 
 <p align="center">
-  <strong>Beta</strong> — Kit modular enfocado en estabilidad real para <strong>CachyOS / SteamOS</strong> en PS5 (FW <code>13.60</code> · kernel <code>7.3.3-770c0a6</code> · Modo Reposo S3).<br>
+  <strong>Beta</strong> — Kit modular enfocado en estabilidad real para <strong>CachyOS / SteamOS</strong> en PS5 (FW <code>13.60</code> · kernel <code>7.3.3-ec8fd5c</code> · Modo Reposo S3 · GPU Mode-2 Reset).<br>
   <a href="README.md">English</a> · <strong>Español</strong> · <a href="CHANGELOG.md">Cambios</a> · <a href="docs/LITEJB_FLOW.es.md">Flujo LiteJB</a> · <a href="docs/VISION_AIO.es.md">Visión USB</a> · <a href="docs/SPEC.es.md">Especificación</a> · <a href="docs/GUIDE.es.md">Guía</a> · <a href="CONTRIBUTING.md">Contribuir</a> · <a href="docs/CREDITS.md">Créditos</a>
 </p>
 
@@ -43,9 +43,9 @@ sudo ./linux-kit/install.sh --all
 sudo ./linux-kit/install.sh --dry-run --module kernel-manager
 sudo ./linux-kit/install.sh --module kernel-manager
 
-# 5. Extras opcionales de estabilidad v0.4.0 (swapfile de respaldo + Modo Reposo S3 en kernel 7.3.3-770c0a6+)
-sudo ./linux-kit/modules/02-system.sh --swapfile 8G
-sudo ./linux-kit/modules/04-gaming.sh --rgb-8bit --enable-vrr --enable-s3
+# 5. Extras opcionales de estabilidad v0.5.x (swapfile de respaldo, arranque rápido, Modo Reposo S3, boot splash)
+sudo ./linux-kit/modules/02-system.sh --swapfile 8G --fast-boot
+sudo ./linux-kit/modules/04-gaming.sh --rgb-8bit --enable-vrr --enable-s3 --boot-splash
 ```
 
 ## Rollback
@@ -60,11 +60,11 @@ sudo ./linux-kit/modules/05-kernel-manager.sh --rollback <version-kernel-anterio
 > **Nota:** Toda esta configuración (`webkit-installer/` + `linux-kit/`, incluyendo Decky Loader, Panel de Control, Gamescope `--rt`, audio PipeWire `256` baja latencia y `4 GiB` VRAM) fue probada en una **PS5 Base `CFI-1215A 01X` (FW `13.60`, MediaTek `MT7921`)**. Todos los módulos quedan abiertos y libres de ajustar mediante flags `--skip-*` o variables de entorno para adaptarlos a otras revisiones de PS5 (Fat `IW620`, Slim, Pro `MT7925`) o preferencias personales.
 
 - **Modelo / FW PS5:** `CFI-1215A 01X` · `13.60` · **App WebKit:** `PMCH00001` (`:18183`, `ps5-linux-loader@14276a7`, exportación automática de emparejamientos BT Orbis → Linux)
-- **SO / Kernel:** CachyOS/SteamOS PS5 · `7.3.3-770c0a6` (`ps5-linux/ps5-linux-patches`, PR `#98` USB-C VBUS post-S3 + PR `#99` wake S3 FW `3.00–13.60`)
-- **Memoria / Swap:** `4 GiB` VRAM (`/boot/efi/vram.txt = 0x100000000`), `~10.5 GiB` RAM, `7 GiB` `zram0` (`zstd`, `pri=100`) + `/swapfile` respaldo `8 GiB` en SSD (`pri=-10`) + `ananicy-cpp` `fossilize_replay` (`oom_score_adj=500`)
+- **SO / Kernel:** CachyOS/SteamOS PS5 · `7.3.3-ec8fd5c` (`ps5-linux/ps5-linux-patches`, PR `#98` USB-C post-S3, `#99` wake S3 FW `3.00–13.60`, `#101` GPU reset/recovery Mode-2, `#102` S3 limpio sin warnings IRQ, `#103` USB-C Pro) · **`9.6s`** Linux (`2.7s` kernel), **`27.6s`** Gamescope `1440p@120Hz`, **`33.0s`** menú Steam online
+- **Memoria / Swap:** `4 GiB` VRAM (`/boot/efi/vram.txt = 0x100000000`), `kho=off` (`CmaTotal=0`), `~10.5 GiB` RAM, `7 GiB` `zram0` (`zstd`, `pri=100`) + `/swapfile` respaldo `8 GiB` en SSD (`pri=-10`) + `ananicy-cpp` `fossilize_replay` (`oom_score_adj=500`)
 - **GPU / Vulkan:** `RADV GFX1013`, `Mesa 26.2.7`, `Vulkan 1.4.354`, `ps5-display.lua` (`ps5_srgb_override`)
-- **Red / Audio:** `MEDIATEK MT7921` (`wlp64s0f7`, tope `nm-online 6s`), `PipeWire 1.6.11` (`48 kHz / 256` = `5.3 ms`, `SCHED_FIFO`)
-- **Gaming:** `Decky Loader v4.0.0`, `Panel de Control v0.118.1`, `GE-Proton11`, Gamescope `1440p @ 120 Hz` 8-bit RGB SDR (`--rt`, `hdmi.vrr=1` FreeSync `40–144 Hz`)
+- **Red / Audio:** `MEDIATEK MT7921` (`wlp64s0f7`, stub `systemd-resolved` `127.0.0.53`, `autoconnect-retries=0`), `PipeWire 1.6.11` (`48 kHz / 256` = `5.3 ms`, `SCHED_FIFO`)
+- **Gaming:** `Decky Loader v4.0.0`, `PS5 Hardware Control v2.1.0`, `Panel de Control v0.119.0`, `GE-Proton11`, Gamescope `1440p @ 120 Hz` 8-bit RGB SDR (`--rt`, `hdmi.vrr=1` FreeSync `40–144 Hz`)
 
 ## Licencia y aviso
 

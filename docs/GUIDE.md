@@ -1,6 +1,6 @@
 # PS Machine — Step-by-Step Guide (EN)
 
-Tested on **PS5 FW `13.60`** running **CachyOS / SteamOS PS5** (`kernel-7.3.3-770c0a6`).
+Tested on **PS5 FW `13.60`** running **CachyOS / SteamOS PS5** (`kernel-7.3.3-ec8fd5c`).
 
 ## 1. Web Launcher (`web-launcher/`)
 

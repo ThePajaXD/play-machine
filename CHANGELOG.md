@@ -3,7 +3,11 @@
 All notable changes to **PS Machine** are documented here. The project remains in **Beta** until `v1.0.0` stable.
 
 ## `v0.5.2 (Beta)` — 2026-12-25
+### Added
+- **Validated on `kernel-7.3.3-ec8fd5c` + `Panel de Control v0.119.0`:** verified real hardware boot (`9.6s` Linux, `27.6s` Gamescope `1440p@120Hz`, `33.0s` Steam menu `Logged On`, `0` failed units, `0` ordering cycles), upstream PR `#101` (PS5 GPU Mode-2 reset/recovery), `#102` (zero S3 suspend IRQ warnings), and `#103` (PS5 Pro USB-C hotplug).
+
 ### Fixed
+- **Permanent fix for Steam `0.0.0.0:0` offline boot race & `-6s` boot-to-menu (`01-network.sh`):** links `/etc/resolv.conf` to `/run/systemd/resolve/stub-resolv.conf` (`127.0.0.53`) when `systemd-resolved` is active and sets `connection.autoconnect-retries 0` on configured Wi-Fi profiles, eliminating the need to block `tty1`/Gamescope waiting on DHCP.
 - **Zero `kexec` fallback to Orbis (`02-system.sh`, `04-gaming.sh`, `05-kernel-manager.sh`):** replaced the 45s deferred `ps5-kexec-load.timer` with non-blocking parallel `ps5-kexec-load.service` (`Type=simple`) plus `ps5-kexec-ensure.service` in `reboot.target`, hardened `0644 root:root` permissions on `kexec.conf`, and automatically refreshed preloaded `kexec` after kernel upgrades/rollbacks or `cmdline.txt` edits (`05-kernel-manager.sh`, `02-system.sh`, `04-gaming.sh`).
 - **Reclaim ~1.1–1.5 GiB GPU-usable RAM (`02-system.sh --fast-boot`):** adds `kho=off` to `/boot/efi/cmdline.txt` (upstream `ps5-linux-patches#91`), freeing KHO scratch CMA for `amdgpu`/TTM buffers.
 - **Steam BIOS update prompt & journald cap (`02-system.sh`, `04-gaming.sh`):** `jupiter-biosupdate` stub now returns `exit 0` (eliminating false BIOS update notices in Steam), journald cap moved to `zz-ps-machine.conf` (wins over distro `size.conf`), `dp-link-lock` polls every `0.1s` (`seq 300`), and legacy PipeWire config migrates cleanly.

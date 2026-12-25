@@ -36,9 +36,19 @@ wifi.powersave = 2
 wifi.scan-rand-mac-address = no
 "
 
-# 2. Prefer IPv4 in glibc resolver to avoid timeouts when IPv6 is disabled
+# 2. Prefer IPv4 in glibc resolver & use systemd-resolved stub (/etc/resolv.conf -> 127.0.0.53)
+#    so Steam never stalls on 0.0.0.0:0 when starting before Wi-Fi DHCP finishes.
 GAI_CONF="/etc/gai.conf"
 pm_ensure_line "${GAI_CONF}" "precedence ::ffff:0:0/96  100"
+if [[ "${PM_DRY_RUN}" -eq 1 ]]; then
+  pm_log "[dry-run] Point /etc/resolv.conf -> /run/systemd/resolve/stub-resolv.conf if systemd-resolved is active"
+elif [[ -f /run/systemd/resolve/stub-resolv.conf ]] && systemctl is-active --quiet systemd-resolved 2>/dev/null; then
+  if [[ ! -L /etc/resolv.conf ]]; then
+    pm_backup_file /etc/resolv.conf
+  fi
+  ln -sf /run/systemd/resolve/stub-resolv.conf /etc/resolv.conf
+  pm_ok "Linked /etc/resolv.conf -> /run/systemd/resolve/stub-resolv.conf (127.0.0.53)."
+fi
 
 # 3. Optional: harden a specific NetworkManager profile (e.g. mobile hotspot)
 if [[ -n "${NM_PROFILE}" ]]; then
@@ -48,6 +58,7 @@ if [[ -n "${NM_PROFILE}" ]]; then
     ipv4.dns "${DNS_SERVERS}" \
     ipv4.ignore-auto-dns yes \
     connection.metered no \
+    connection.autoconnect-retries 0 \
     ipv6.method disabled
   pm_ok "Profile '${NM_PROFILE}' updated (DNS=${DNS_SERVERS}, IPv6 disabled)."
 else
